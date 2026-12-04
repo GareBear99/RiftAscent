@@ -1,0 +1,374 @@
+{
+  "generatedFrom": "steamworks-config.js (single source of truth — edit the config, regenerate this file)",
+  "generatedAt": "2026-12-04T00:11:58.950Z",
+  "note": "RECOMMENDED subset — Gary confirms the final subset. Steam API names are RIFT_ + internal id.",
+  "appIds": {
+    "full": null,
+    "demo": null
+  },
+  "achievements": [
+    {
+      "steamApiName": "RIFT_WAVE_001",
+      "internalId": "WAVE_001",
+      "displayName": "Rift Step 1",
+      "description": "Reach Wave 1 in a run.",
+      "hidden": false,
+      "why": "First wave — the very first Steam pop."
+    },
+    {
+      "steamApiName": "RIFT_LRUN_001",
+      "internalId": "LRUN_001",
+      "displayName": "Rift Regular 1",
+      "description": "Start 1 total runs.",
+      "hidden": false,
+      "why": "First run started."
+    },
+    {
+      "steamApiName": "RIFT_SCORE_1000",
+      "internalId": "SCORE_1000",
+      "displayName": "Neon Ledger 1,000",
+      "description": "Score at least 1,000 in a single run.",
+      "hidden": false,
+      "why": "First four-figure score."
+    },
+    {
+      "steamApiName": "RIFT_BUY_001",
+      "internalId": "BUY_001",
+      "displayName": "Forge A Build 1",
+      "description": "Buy 1 upgrades in a run.",
+      "hidden": false,
+      "why": "First shop purchase — teaches the upgrade economy."
+    },
+    {
+      "steamApiName": "RIFT_WAVE_010",
+      "internalId": "WAVE_010",
+      "displayName": "Rift Step 10",
+      "description": "Reach Wave 10 in a run.",
+      "hidden": false,
+      "why": "Early wave milestone."
+    },
+    {
+      "steamApiName": "RIFT_WAVE_025",
+      "internalId": "WAVE_025",
+      "displayName": "Rift Step 25",
+      "description": "Reach Wave 25 in a run.",
+      "hidden": false,
+      "why": "Quarter-way to the Cycle clear."
+    },
+    {
+      "steamApiName": "RIFT_WAVE_050",
+      "internalId": "WAVE_050",
+      "displayName": "Rift Step 50",
+      "description": "Reach Wave 50 in a run.",
+      "hidden": false,
+      "why": "Half-way to the Cycle clear (wave 100)."
+    },
+    {
+      "steamApiName": "RIFT_WAVE_100",
+      "internalId": "WAVE_100",
+      "displayName": "Rift Step 100",
+      "description": "Reach Wave 100 in a run.",
+      "hidden": false,
+      "why": "Cycle clear — wave 100 completes a Prestige Cycle."
+    },
+    {
+      "steamApiName": "RIFT_SCORE_10000",
+      "internalId": "SCORE_10000",
+      "displayName": "Neon Ledger 10,000",
+      "description": "Score at least 10,000 in a single run.",
+      "hidden": false,
+      "why": "First five-figure run."
+    },
+    {
+      "steamApiName": "RIFT_SCORE_100000",
+      "internalId": "SCORE_100000",
+      "displayName": "Neon Ledger 100,000",
+      "description": "Score at least 100,000 in a single run.",
+      "hidden": false,
+      "why": "Six-figure run."
+    },
+    {
+      "steamApiName": "RIFT_SCORE_500000",
+      "internalId": "SCORE_500000",
+      "displayName": "Neon Ledger 500,000",
+      "description": "Score at least 500,000 in a single run.",
+      "hidden": false,
+      "why": "Half-million run."
+    },
+    {
+      "steamApiName": "RIFT_SCORE_1000000",
+      "internalId": "SCORE_1000000",
+      "displayName": "Neon Ledger 1,000,000",
+      "description": "Score at least 1,000,000 in a single run.",
+      "hidden": true,
+      "why": "Million-point run — endgame score chase (hidden)."
+    },
+    {
+      "steamApiName": "RIFT_TIME_0300",
+      "internalId": "TIME_0300",
+      "displayName": "Hold The Rift 5:00",
+      "description": "Survive 5:00 without dying.",
+      "hidden": false,
+      "why": "Five minutes alive."
+    },
+    {
+      "steamApiName": "RIFT_TIME_0900",
+      "internalId": "TIME_0900",
+      "displayName": "Hold The Rift 15:00",
+      "description": "Survive 15:00 without dying.",
+      "hidden": false,
+      "why": "Fifteen minutes alive."
+    },
+    {
+      "steamApiName": "RIFT_TIME_1800",
+      "internalId": "TIME_1800",
+      "displayName": "Hold The Rift 30:00",
+      "description": "Survive 30:00 without dying.",
+      "hidden": false,
+      "why": "Half an hour alive in one run."
+    },
+    {
+      "steamApiName": "RIFT_NOHIT_0060",
+      "internalId": "NOHIT_0060",
+      "displayName": "Untouched 60s",
+      "description": "Go 60 seconds without taking a hit in a run.",
+      "hidden": false,
+      "why": "One clean minute."
+    },
+    {
+      "steamApiName": "RIFT_NOHIT_0300",
+      "internalId": "NOHIT_0300",
+      "displayName": "Untouched 300s",
+      "description": "Go 300 seconds without taking a hit in a run.",
+      "hidden": false,
+      "why": "Five clean minutes."
+    },
+    {
+      "steamApiName": "RIFT_NOHIT_0600",
+      "internalId": "NOHIT_0600",
+      "displayName": "Untouched 600s",
+      "description": "Go 600 seconds without taking a hit in a run.",
+      "hidden": false,
+      "why": "Ten clean minutes — the no-hit cap."
+    },
+    {
+      "steamApiName": "RIFT_COMBOM_2",
+      "internalId": "COMBOM_2",
+      "displayName": "Flow State x2",
+      "description": "Reach a combo multiplier of x2.",
+      "hidden": false,
+      "why": "First combo doubling."
+    },
+    {
+      "steamApiName": "RIFT_COMBOM_4",
+      "internalId": "COMBOM_4",
+      "displayName": "Flow State x4",
+      "description": "Reach a combo multiplier of x4.",
+      "hidden": false,
+      "why": "The x4 base combo cap."
+    },
+    {
+      "steamApiName": "RIFT_COMBOM_10",
+      "internalId": "COMBOM_10",
+      "displayName": "Flow State x10",
+      "description": "Sustain a x5.5 combo multiplier in a run (UFO surge pushes past the x4 base cap).",
+      "hidden": false,
+      "why": "Past the base cap via UFO surge — the combo ceiling."
+    },
+    {
+      "steamApiName": "RIFT_COMBOC_300",
+      "internalId": "COMBOC_300",
+      "displayName": "Chain Lightning 300",
+      "description": "Reach 300 combo chain kills before the timer breaks.",
+      "hidden": false,
+      "why": "300-chain combo — sustained chaining."
+    },
+    {
+      "steamApiName": "RIFT_LPREST_001",
+      "internalId": "LPREST_001",
+      "displayName": "Prestige Mark 1",
+      "description": "Earn 1 total Prestige.",
+      "hidden": false,
+      "why": "First Prestige — the meta-progression loop starts."
+    },
+    {
+      "steamApiName": "RIFT_LPREST_005",
+      "internalId": "LPREST_005",
+      "displayName": "Prestige Mark 5",
+      "description": "Earn 5 total Prestige.",
+      "hidden": false,
+      "why": "Five Prestige banked."
+    },
+    {
+      "steamApiName": "RIFT_LPREST_010",
+      "internalId": "LPREST_010",
+      "displayName": "Prestige Mark 10",
+      "description": "Earn 10 total Prestige.",
+      "hidden": false,
+      "why": "Ten Prestige — deep meta progression."
+    },
+    {
+      "steamApiName": "RIFT_LPREST_050",
+      "internalId": "LPREST_050",
+      "displayName": "Prestige Mark 50",
+      "description": "Earn 50 total Prestige.",
+      "hidden": true,
+      "why": "The Prestige cap — long grind (hidden)."
+    },
+    {
+      "steamApiName": "RIFT_LKILL_001000",
+      "internalId": "LKILL_001000",
+      "displayName": "Archive Of Ash 1,000",
+      "description": "Defeat 1,000 enemies total.",
+      "hidden": false,
+      "why": "First thousand kills, lifetime."
+    },
+    {
+      "steamApiName": "RIFT_LKILL_010000",
+      "internalId": "LKILL_010000",
+      "displayName": "Archive Of Ash 10,000",
+      "description": "Defeat 10,000 enemies total.",
+      "hidden": false,
+      "why": "Ten thousand kills, lifetime."
+    },
+    {
+      "steamApiName": "RIFT_LKILL_100000",
+      "internalId": "LKILL_100000",
+      "displayName": "Archive Of Ash 100,000",
+      "description": "Defeat 100,000 enemies total.",
+      "hidden": true,
+      "why": "The kill-count cap — long grind (hidden)."
+    },
+    {
+      "steamApiName": "RIFT_LBW_100",
+      "internalId": "LBW_100",
+      "displayName": "Best Wave 100",
+      "description": "Set a lifetime best wave of 100.",
+      "hidden": false,
+      "why": "Lifetime best wave 100 — Cycle cleared at least once."
+    },
+    {
+      "steamApiName": "RIFT_LBS_1000000",
+      "internalId": "LBS_1000000",
+      "displayName": "High Score 1,000,000",
+      "description": "Set a lifetime best score of 1,000,000.",
+      "hidden": false,
+      "why": "Lifetime best score of a million."
+    },
+    {
+      "steamApiName": "RIFT_K_BOSS_1000",
+      "internalId": "K_BOSS_1000",
+      "displayName": "Bosses Deleted 1000",
+      "description": "Defeat 1000 bosses total.",
+      "hidden": false,
+      "why": "A thousand bosses down."
+    },
+    {
+      "steamApiName": "RIFT_CEARN_10000",
+      "internalId": "CEARN_10000",
+      "displayName": "Paid In Sparks 10000",
+      "description": "Earn 10000 Credits in a run.",
+      "hidden": false,
+      "why": "Ten thousand credits earned in one run."
+    },
+    {
+      "steamApiName": "RIFT_BUY_040",
+      "internalId": "BUY_040",
+      "displayName": "Forge A Build 40",
+      "description": "Buy 40 upgrades in a run.",
+      "hidden": false,
+      "why": "Full build bought in one run — the shop cap."
+    },
+    {
+      "steamApiName": "RIFT_CMP_0001",
+      "internalId": "CMP_0001",
+      "displayName": "Ghost Run W20 / 30s",
+      "description": "Reach wave 20 while staying unharmed for 30s.",
+      "hidden": false,
+      "why": "First ghost run — wave + no-hit combined."
+    },
+    {
+      "steamApiName": "RIFT_CMP_0016",
+      "internalId": "CMP_0016",
+      "displayName": "Ghost Run W50 / 180s",
+      "description": "Reach wave 50 while staying unharmed for 180s.",
+      "hidden": false,
+      "why": "Deep ghost run — wave 50 untouched for 3 minutes."
+    },
+    {
+      "steamApiName": "RIFT_CMP_0056",
+      "internalId": "CMP_0056",
+      "displayName": "Demolition Route W100 / B10",
+      "description": "Reach wave 100 and use 10 bombs in the same run.",
+      "hidden": true,
+      "why": "Cycle clear with a bomb quota — hardest composite (hidden)."
+    },
+    {
+      "steamApiName": "RIFT_IH_W_050",
+      "internalId": "IH_W_050",
+      "displayName": "Infinite Heat Wave 50",
+      "description": "Reach wave 50 in Infinite Heat.",
+      "hidden": false,
+      "why": "Demo milestone — wave 50 in Infinite Heat."
+    },
+    {
+      "steamApiName": "RIFT_IH_W_200",
+      "internalId": "IH_W_200",
+      "displayName": "Infinite Heat Wave 200",
+      "description": "Reach wave 200 in Infinite Heat.",
+      "hidden": true,
+      "why": "The Infinite Heat wave cap — deep endless run (hidden)."
+    },
+    {
+      "steamApiName": "RIFT_IH_T_3600",
+      "internalId": "IH_T_3600",
+      "displayName": "Endless Drift 60m",
+      "description": "Survive 60 minutes in Infinite Heat.",
+      "hidden": true,
+      "why": "An hour alive in Infinite Heat — the endurance cap (hidden)."
+    }
+  ],
+  "leaderboards": [
+    {
+      "steamName": "lb_cycle",
+      "gameBoard": "lb_cycle",
+      "displayName": "Prestige Cycle",
+      "mode": 0,
+      "sort": "descending",
+      "displayType": "numeric",
+      "why": "Cycle score — the prestige-loop record."
+    },
+    {
+      "steamName": "lb_infinite",
+      "gameBoard": "lb_infinite",
+      "displayName": "Infinite Heat",
+      "mode": 1,
+      "sort": "descending",
+      "displayType": "numeric",
+      "why": "Infinite Heat score — the endless-mode record (demo board)."
+    },
+    {
+      "steamName": "lb_daily",
+      "gameBoard": "lb_daily",
+      "displayName": "Daily",
+      "mode": 2,
+      "sort": "descending",
+      "displayType": "numeric",
+      "why": "Daily challenge score — the seeded-day record."
+    }
+  ],
+  "cloud": {
+    "fileName": "rift-ascent-save.json",
+    "keys": [
+      "riftAscent_save_v2",
+      "RIFT_ACH_UNLOCKS_V2",
+      "rift_lb_cycle_v1",
+      "rift_lb_infinite_v1",
+      "rift_lb_daily_v1",
+      "rift_ascent_v34_prod:store",
+      "rift_ascent_v34_prod:platform"
+    ],
+    "perAppId": true,
+    "uploadIntervalMs": 60000
+  }
+}
