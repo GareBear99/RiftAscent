@@ -3448,6 +3448,7 @@ const isFiniteNumber = (v)=> (typeof v==="number" && Number.isFinite(v));
     
     // Keep the AUDIO plugin button stacked UNDER the automation/toggles panel (never overlapping it).
     function positionCornerAudioBtn(){
+      if(globalThis.__RIFT_MENU_CONSTITUTION__) return; /* layout owned by constitution: audio under toggles */
       try{
         const btn = document.getElementById("iapOpenFloating");
         if(!btn) return;
@@ -3554,9 +3555,11 @@ document.body.appendChild(_skipHud);
             else { tab.classList.add('toggle-open'); }
           }
         }
-        function openPanel(){ panel.classList.remove('toggle-hidden'); tab.classList.add('toggle-open'); tab.classList.remove('toggle-hover-off'); tab.setAttribute('aria-label','Hide Run Toggles'); tab.title='Hide Run Toggles'; try{ window.__riftScrollSkipHudToBottom && window.__riftScrollSkipHudToBottom(); }catch(_){} }
-        function closePanel(){ panel.classList.add('toggle-hidden'); tab.classList.remove('toggle-open'); tab.classList.add('toggle-hover-off'); tab.setAttribute('aria-label','Show Run Toggles'); tab.title='Show Run Toggles'; }
-        tab.addEventListener('mouseleave', function(){ tab.classList.remove('toggle-hover-off'); });
+        function openPanel(){ panel.classList.remove('toggle-hidden'); panel.classList.remove('panel-hide-locked'); tab.classList.add('toggle-open'); tab.classList.remove('toggle-hover-off'); tab.setAttribute('aria-label','Hide Run Toggles'); tab.title='Hide Run Toggles'; try{ window.__riftScrollSkipHudToBottom && window.__riftScrollSkipHudToBottom(); }catch(_){} }
+        function closePanel(){ panel.classList.add('toggle-hidden'); panel.classList.add('panel-hide-locked'); tab.classList.remove('toggle-open'); tab.classList.add('toggle-hover-off'); tab.setAttribute('aria-label','Show Run Toggles'); tab.title='Show Run Toggles'; }
+        function unlockWhenAway(){ setTimeout(function(){ try{ if(!tab.matches(':hover') && !panel.matches(':hover')) panel.classList.remove('panel-hide-locked'); }catch(_){} },0); }
+        tab.addEventListener('mouseleave', function(){ tab.classList.remove('toggle-hover-off'); unlockWhenAway(); });
+        panel.addEventListener('mouseleave', unlockWhenAway);
         tab.addEventListener('click', function(e){ e.stopPropagation(); if(panel.classList.contains('toggle-hidden')) openPanel(); else closePanel(); });
         if(window.MutationObserver){
           var mo = new MutationObserver(syncTab);
@@ -18687,9 +18690,11 @@ midiFile && midiFile.addEventListener("change", WRAP("iap.midiFile.change", ()=>
         else { tab.classList.add('roster-open'); }
       }
     }
-    function openPanel(){ panel.classList.remove('roster-hidden'); tab.classList.add('roster-open'); tab.classList.remove('roster-hover-off'); tab.setAttribute('aria-label','Hide Wave Roster'); tab.title='Hide Wave Roster'; }
-    function closePanel(){ panel.classList.add('roster-hidden'); tab.classList.remove('roster-open'); tab.classList.add('roster-hover-off'); tab.setAttribute('aria-label','Show Wave Roster'); tab.title='Show Wave Roster'; }
-    tab.addEventListener('mouseleave', function(){ tab.classList.remove('roster-hover-off'); });
+    function openPanel(){ panel.classList.remove('roster-hidden'); panel.classList.remove('panel-hide-locked'); tab.classList.add('roster-open'); tab.classList.remove('roster-hover-off'); tab.setAttribute('aria-label','Hide Wave Roster'); tab.title='Hide Wave Roster'; }
+    function closePanel(){ panel.classList.add('roster-hidden'); panel.classList.add('panel-hide-locked'); tab.classList.remove('roster-open'); tab.classList.add('roster-hover-off'); tab.setAttribute('aria-label','Show Wave Roster'); tab.title='Show Wave Roster'; }
+    function unlockWhenAway(){ setTimeout(function(){ try{ if(!tab.matches(':hover') && !panel.matches(':hover')) panel.classList.remove('panel-hide-locked'); }catch(_){} },0); }
+    tab.addEventListener('mouseleave', function(){ tab.classList.remove('roster-hover-off'); unlockWhenAway(); });
+    panel.addEventListener('mouseleave', unlockWhenAway);
     tab.addEventListener('click', function(e){ e.stopPropagation(); if(panel.classList.contains('roster-hidden')) openPanel(); else closePanel(); });
     if(window.MutationObserver){
       var mo = new MutationObserver(syncTab);
@@ -18862,16 +18867,16 @@ midiFile && midiFile.addEventListener("change", WRAP("iap.midiFile.change", ()=>
    overrides, but no CSS can escape a transformed ancestor's containing block.
    Moving the nodes to body restores viewport-relative fixed positioning;
    listeners and state are preserved (same nodes, moved, not recreated).
-   NOTE: the floating #iapOpenFloating button is deliberately NOT moved — its
-   placement is computed by hotfix61's positionAudioButton relative to the
-   legend, and it is hidden by design while the menu is open
-   (body.menu-overlay-open #iapOpenFloating { opacity:0; pointer-events:none }).
-   Moving it to body broke that math (it parked below the fold). */
+   The floating #iapOpenFloating button must ALSO be sovereign (Gary
+   2026-12-04: it rendered INSIDE the wave roster): nested in the transformed
+   #enemyLegend, its position:fixed was trapped in the roster's box and the
+   constitution's bottom-anchor resolved against the roster, not the viewport.
+   As a body child the constitution docks it under #skipHud (RUN TOGGLES). */
 (function(){
   function __riftSovereignOverlays(){
     try{
       var b = document.body; if(!b) return;
-      ['docsOverlay','audioPluginOverlay'].forEach(function(id){
+      ['docsOverlay','audioPluginOverlay','iapOpenFloating'].forEach(function(id){
         var el = document.getElementById(id);
         if(el && el.parentElement !== b) b.appendChild(el);
       });
@@ -23924,6 +23929,7 @@ document.addEventListener("DOMContentLoaded", function(){
     txt(byId('legendDockGeo'), (byId('cornerGeo')||{}).textContent || ((typeof getGeoCount==='function'?getGeoCount():0)+'/'+(typeof getGeoCap==='function'?getGeoCap():0)));
   }
   function positionAudioAndLegend(){
+    if(globalThis.__RIFT_MENU_CONSTITUTION__) return; /* layout owned by constitution: audio under toggles, never above/inside wave panel */
     // Positions ONLY the floating audio button. The roster's bottom is owned
     // SOLELY by positionEnemyLegend: this function's --legendBottom (from the
     // audio button's top) fought it every 450ms and let the roster protrude.
@@ -24438,9 +24444,9 @@ body #overlay > .card > *{
   transform:translateX(calc(100% + 16px));
 }
 @media (hover:hover) and (pointer:fine){
-  #rosterTab:not(.roster-hover-off):hover ~ .corner-legend,.corner-legend:hover{transform:translateX(0);}
+  #rosterTab:not(.roster-hover-off):hover ~ .corner-legend:not(.panel-hide-locked),.corner-legend:not(.panel-hide-locked):hover{transform:translateX(0);}
   #rosterTab:not(.roster-hover-off):hover .roster-arrow{transform:rotate(180deg);}
-  #toggleTab:not(.toggle-hover-off):hover ~ #skipHud,#skipHud:hover{transform:translateX(0);}
+  #toggleTab:not(.toggle-hover-off):hover ~ #skipHud:not(.panel-hide-locked),#skipHud:not(.panel-hide-locked):hover{transform:translateX(0);}
   #toggleTab:not(.toggle-hover-off):hover .toggle-arrow{transform:rotate(180deg);}
 }
 #rosterTab.roster-open .roster-arrow{transform:rotate(180deg);}
@@ -24761,6 +24767,7 @@ body[data-ui-compact="1"] #cycleVictoryOverlay .footer .right > *{
   }
 
   function placeAudioStable(force){
+    if(globalThis.__RIFT_MENU_CONSTITUTION__) return; /* layout owned by constitution: audio under toggles, never above/inside wave panel */
     const btn = byId('iapOpenFloating');
     if(!btn) return;
     const top = computeAudioTop();
