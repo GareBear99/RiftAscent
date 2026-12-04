@@ -1394,7 +1394,7 @@ border-radius:10px;padding:10px 12px;backdrop-filter: blur(6px);">
       <div class="pill"><b>Total Kills</b><br/><span class="small" id="statTotalKills">0</span></div>
       <div class="pill"><b>Total Prestige Earned</b><br/><span class="small" id="statTotalPrestige">0</span></div>
       <div class="pill"><b>Achievements</b><br/><span class="small" id="statAch">0 / 1000</span></div>
-      <div class="pill"><b>Geo Droids</b><br/><span class="small" id="statMenuGeoCenter">0 / 4</span></div>
+      <div class="pill"><b>Geo Droids</b><br/><span class="small" id="statMenuGeoCenter">0 / 5</span></div>
       <div class="pill"><b>Bombs</b><br/><span class="small" id="statMenuBombCenter">0 / 5</span></div>
     </div>
 
@@ -1403,6 +1403,7 @@ border-radius:10px;padding:10px 12px;backdrop-filter: blur(6px);">
       <div class="pill"><b>Geo Droid: Prism</b><br/><span class="small">Lvl <span id="statPrism">0</span> — per-wave ammo detonation</span></div>
       <div class="pill"><b>Geo Droid: Arc</b><br/><span class="small"><span id="statGeoArcLock" style="opacity:.72"></span>Lvl <span id="statGeoArc">0</span> — chain bolt companion</span></div>
       <div class="pill"><b>Geo Droid: Mine</b><br/><span class="small"><span id="statGeoMineLock" style="opacity:.72"></span>Lvl <span id="statGeoMine">0</span> — deployable trap mines</span></div>
+      <div class="pill"><b>Geo Droid: Tetra</b><br/><span class="small"><span id="statGeoTetraLock" style="opacity:.72"></span>Lvl <span id="statGeoTetra">0</span> — guided seeker shots</span></div>
     </div>
 
     <div style="margin-top:10px;opacity:.9">
@@ -5180,6 +5181,8 @@ function loadSettings(){
     else if((settings.geoPrismLvl|0)!==(settings.prismLvl|0)) settings.geoPrismLvl = (settings.prismLvl|0);
     if(typeof settings.geoArcLvl!=="number") settings.geoArcLvl = 0;
     if(typeof settings.geoMineLvl!=="number") settings.geoMineLvl = 0;
+    if(typeof settings.geoTetraLvl!=="number") settings.geoTetraLvl = 0;
+    if(typeof settings.geoHaloLvl!=="number") settings.geoHaloLvl = 0;
   }catch(e){}
   // Ensure UI mirrors persisted settings (prevents Skip-Upgrades desync)
   try{ if(typeof syncSkipToggles === 'function') syncSkipToggles(); }catch(e){}
@@ -5344,13 +5347,16 @@ function updateMenuStats(){
       set("statGeoMine", (settings && (settings.geoMineLvl|0)) || 0);
       set("statGeoHalo", (settings && (settings.geoHaloLvl|0)) || 0);
       set("statGeoTetra", (settings && (settings.geoTetraLvl|0)) || 0);
+      try{ set("statMenuGeoCenter", ((typeof getGeoCount==="function"?getGeoCount():0)|0) + " / 5"); }catch(_e){}
 
-      // Lock labels (menu) — canonical roster is 4 Geo Droids (Cube/Prism/Arc/Mine); Halo is a prestige ability, not a droid slot
+      // Lock labels (menu) — canonical roster is 5 Geo Droids (Cube/Prism/Arc/Mine/Tetra); Halo is a prestige ability, not a droid slot
       try{
         const arcLock = document.getElementById("statGeoArcLock");
         const mineLock = document.getElementById("statGeoMineLock");
-        if(arcLock) arcLock.textContent = (prestige|0) >= 1 ? "" : "LOCKED (P1) • ";
+        const tetraLock = document.getElementById("statGeoTetraLock");
+        if(arcLock) arcLock.textContent = (prestige|0) >= 5 ? "" : "LOCKED (P5) • ";
         if(mineLock) mineLock.textContent = (prestige|0) >= 2 ? "" : "LOCKED (P2) • ";
+        if(tetraLock) tetraLock.textContent = (prestige|0) >= 8 ? "" : "LOCKED (P8) • ";
       }catch(_e){}
       set("statPrestigeNow", prestige|0);
       set("statPPNow", pp|0);
@@ -9233,7 +9239,8 @@ spawnSparkBurst(e.x,e.y,"rgba(255,211,107,.85)", 5, 200);
         (which==="geoCube" && (settings.geoCubeLvl|0)>0) ||
         (which==="geoPrism" && (settings.geoPrismLvl|0)>0) ||
         (which==="geoArc" && (settings.geoArcLvl|0)>0) ||
-        (which==="geoMine" && (settings.geoMineLvl|0)>0)
+        (which==="geoMine" && (settings.geoMineLvl|0)>0) ||
+        (which==="geoTetra" && (settings.geoTetraLvl|0)>0)
       ));
       return owned || have < cap;
     }catch(e){ return true; }
@@ -9260,8 +9267,11 @@ const SHOP_ITEMS = [
     {key:"hp", name:"+Max HP", desc:"+20 max HP (heal 10)", cost:22, apply:()=>{player.hpMax += 20; player.hp = Math.min(player.hpMax, player.hp + 10);}},
     {key:"heal", name:"Refill HP", desc:"Heal to full. Cost: 5 + 5×(Damaged Self + Damaged Drones)", cost:()=>{ let   self = (player && isFinite(player.hp) && isFinite(player.hpMax) && player.hpMax>0 && player.hp < player.hpMax) ? 1 : 0; let   dd = Array.isArray(drones) ? drones.reduce((n,d)=>{ let   hm = (d && isFinite(d.hpMax)) ? +d.hpMax : 0; let   hp = (d && isFinite(d.hp)) ? +d.hp : hm; return n + ((hm>0 && hp < hm) ? 1 : 0); }, 0) : 0; return 5 + 5*(self + dd); }, canBuy:()=>{ let   self = (player && isFinite(player.hp) && isFinite(player.hpMax) && player.hpMax>0 && player.hp < player.hpMax); const dd = Array.isArray(drones) ? drones.some(d=>{ const hm=(d && isFinite(d.hpMax))?+d.hpMax:0; const hp=(d && isFinite(d.hp))?+d.hp:hm; return (hm>0 && hp < hm); }) : false; return !!(self || dd); }, apply:()=>{ try{ if(player && isFinite(player.hpMax)) player.hp = +player.hpMax; }catch(e){} try{ if(Array.isArray(drones)) for(const d of drones){ const hm = (d && isFinite(d.hpMax)) ? +d.hpMax : 0; if(!d || !(hm>0)) continue; d.hp = hm; } }catch(e){} }, always:true},
     {key:"bomb", name:"Bomb", desc:"100 credits. Carry up to 5. Key: E", cost:100, canBuy:()=> (player.bombs|0) < 5, apply:()=>{ player.bombs = Math.min(5, (player.bombs|0) + 1); }, always:true},
-    {key:"geoCube", meta:true, name:"Geo Droid: Cube", desc:"Unlock/upgrade Cube companion (persists; appears in menu). In-run: rolling slam blasts.", cost:()=>{ let   lvl=(settings.geoCubeLvl|0); return 70 + lvl*55; }, canBuy:()=> (settings.geoCubeLvl|0) < 5, apply:()=>{ settings.geoCubeLvl = (settings.geoCubeLvl|0) + 1; saveSettings(); }, always:false},
-    {key:"prism", meta:true, name:"Prism Sentry", desc:"Unlock/upgrade a stationary prism each wave. Infinite upgrade path. Higher levels add ammo, reach, blast power, and faster beam cadence.", cost:()=>{ const lvl=(settings.prismLvl|0); return 60 + Math.floor(lvl*52 + Math.max(0,lvl-6)*18); }, canBuy:()=> true, apply:()=>{ settings.prismLvl = Math.max(0,(settings.prismLvl|0)) + 1; settings.geoPrismLvl = settings.prismLvl|0; saveSettings(); }, always:false},
+    {key:"geoCube", meta:true, name:"Geo Droid: Cube", desc:"Unlock/upgrade Cube companion (persists; appears in menu). In-run: rolling slam blasts.", cost:()=>{ let   lvl=(settings.geoCubeLvl|0); return 70 + lvl*55; }, canBuy:()=>{ try{ return (settings.geoCubeLvl|0) < 5 && geoCanBuy("geoCube"); }catch(e){ return (settings.geoCubeLvl|0) < 5; } }, apply:()=>{ settings.geoCubeLvl = (settings.geoCubeLvl|0) + 1; saveSettings(); }, always:false},
+    {key:"prism", meta:true, name:"Prism Sentry", desc:"Unlock/upgrade a stationary prism each wave. Infinite upgrade path. Higher levels add ammo, reach, blast power, and faster beam cadence.", cost:()=>{ const lvl=(settings.prismLvl|0); return 60 + Math.floor(lvl*52 + Math.max(0,lvl-6)*18); }, canBuy:()=>{ try{ return geoCanBuy("geoPrism"); }catch(e){ return true; } }, apply:()=>{ settings.prismLvl = Math.max(0,(settings.prismLvl|0)) + 1; settings.geoPrismLvl = settings.prismLvl|0; saveSettings(); }, always:false},
+    {key:"geoMine", meta:true, name:"Geo Droid: Mine", desc:"Unlock/upgrade Mine companion (persists; appears in menu). In-run: drops trap mines that blast enemies (watch friendly fire). Unlocks at Prestige 2.", cost:()=>{ const lvl=(settings.geoMineLvl|0); return 120 + lvl*65; }, canBuy:()=>{ try{ return getPrestigeVal()>=2 && geoCanBuy("geoMine") && (settings.geoMineLvl|0)<5; }catch(e){ return false; } }, apply:()=>{ settings.geoMineLvl = (settings.geoMineLvl|0) + 1; saveSettings(); }, always:false},
+    {key:"geoArc", meta:true, name:"Geo Droid: Arc", desc:"Unlock/upgrade Arc companion (persists; appears in menu). In-run: sweeping chain-bolt cone zaps nearby enemies. Unlocks at Prestige 5.", cost:()=>{ const lvl=(settings.geoArcLvl|0); return 150 + lvl*70; }, canBuy:()=>{ try{ return getPrestigeVal()>=5 && geoCanBuy("geoArc") && (settings.geoArcLvl|0)<5; }catch(e){ return false; } }, apply:()=>{ settings.geoArcLvl = (settings.geoArcLvl|0) + 1; saveSettings(); }, always:false},
+    {key:"geoTetra", meta:true, name:"Geo Droid: Tetra", desc:"Unlock/upgrade Tetra companion (persists; appears in menu). In-run: fires guided shots that seek the nearest enemy. Unlocks at Prestige 8.", cost:()=>{ const lvl=(settings.geoTetraLvl|0); return 180 + lvl*75; }, canBuy:()=>{ try{ return getPrestigeVal()>=8 && geoCanBuy("geoTetra") && (settings.geoTetraLvl|0)<5; }catch(e){ return false; } }, apply:()=>{ settings.geoTetraLvl = (settings.geoTetraLvl|0) + 1; saveSettings(); }, always:false},
     {key:"spd", name:"+Move Speed", desc:"+18 speed", cost:18, apply:()=>{player.speed += 18;}},
     {key:"aoe", name:"Fireball Radius", desc:"+20% radius", cost:20, apply:()=>{player._aoeMul = (player._aoeMul||1)*1.2;}},
     {key:"aoed", name:"Fireball Damage", desc:"+15% damage", cost:22, apply:()=>{player._aoeDmgMul = (player._aoeDmgMul||1)*1.15;}},
@@ -9436,6 +9446,7 @@ function buyPrestigeBit(bit){
       meta.prismLvl = (settings && settings.prismLvl|0) || 0;
       meta.geoArcLvl = (settings && settings.geoArcLvl|0) || 0;
       meta.geoMineLvl = (settings && settings.geoMineLvl|0) || 0;
+      meta.geoTetraLvl = (settings && settings.geoTetraLvl|0) || 0;
     }catch(e){}
     const s = deriveLoadoutRunSeed({counts, meta});
     return {v:LOADOUT_VERSION, s, keys:LOADOUT_KEYS, counts, meta};
@@ -9481,7 +9492,7 @@ function buyPrestigeBit(bit){
         if(typeof payload.meta.prestige === "number") prestige = payload.meta.prestige|0;
         if(typeof payload.meta.pp === "number") pp = payload.meta.pp|0;
         if(settings){
-          const metaKeys = ["geoCubeLvl","geoPrismLvl","prismLvl","geoArcLvl","geoMineLvl"];
+          const metaKeys = ["geoCubeLvl","geoPrismLvl","prismLvl","geoArcLvl","geoMineLvl","geoTetraLvl"];
           for(const k of metaKeys){
             if(typeof payload.meta[k] === "number") settings[k] = payload.meta[k]|0;
           }
@@ -9968,6 +9979,21 @@ function buyPrestigeBit(bit){
     // weighted random but deterministic-ish (seeded rand)
     const picks = [];
     const pool = shopItemPool().slice();
+    // GEO: in Prestige Cycle, always offer at least one purchasable meta (Geo) item if any exists.
+    // Shop RNG previously buried meta items in the random 6-of-N pool, so permanent
+    // progression could go unseen for several visits.
+    try{
+      if(mode===MODE.CYCLE){
+        const metas = pool.filter(it=>it.meta && (!it.canBuy || it.canBuy()));
+        if(metas.length){
+          const mi = (rand()*metas.length)|0;
+          const chosen = metas[mi];
+          picks.push(chosen);
+          const pi = pool.indexOf(chosen);
+          if(pi>=0) pool.splice(pi,1);
+        }
+      }
+    }catch(e){}
     while(picks.length < n && pool.length){
       const i = (rand()*pool.length)|0;
       picks.push(pool.splice(i,1)[0]);
@@ -12100,6 +12126,7 @@ const PRISM = {
       if(prismOwned) n++;
       if(typeof settings!=='undefined' && settings && (settings.geoArcLvl|0)>0) n++;
       if(typeof settings!=='undefined' && settings && (settings.geoMineLvl|0)>0) n++;
+      if(typeof settings!=='undefined' && settings && (settings.geoTetraLvl|0)>0) n++;
     }catch(e){}
     return n;
   }
