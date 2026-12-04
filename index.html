@@ -8175,15 +8175,14 @@ function resetWaveLedger(w){
 
     // Position legend safely whether the stats block is external or docked inside the legend
     function place(){
+      // The roster's top is owned SOLELY by positionEnemyLegend (top mount
+      // spot). This function only docks the right edge; it must NOT set top:
+      // its 14px / cornerHud.bottom+8 disagreed with positionEnemyLegend's
+      // 24px / cornerHud.bottom+12 and the roster jumped between the two
+      // mount spots on every resize. (Bugfix 2026-12-04.)
       try{
-        const corner = document.getElementById("cornerHud");
         LEG.root.style.right = "14px";
-        if(!corner || corner === LEG.root || LEG.root.contains(corner)){
-          LEG.root.style.top = "14px";
-          return;
-        }
-        const r = corner.getBoundingClientRect();
-        LEG.root.style.top = Math.round(r.bottom + 8) + "px";
+        positionEnemyLegend();
       }catch(_e){}
     }
     place();
@@ -23839,22 +23838,24 @@ document.addEventListener("DOMContentLoaded", function(){
     txt(byId('legendDockGeo'), (byId('cornerGeo')||{}).textContent || ((typeof getGeoCount==='function'?getGeoCount():0)+'/'+(typeof getGeoCap==='function'?getGeoCap():0)));
   }
   function positionAudioAndLegend(){
-    const btn = byId('iapOpenFloating'); const panel = byId('skipHud'); const legend = byId('enemyLegend');
+    // Positions ONLY the floating audio button. The roster's bottom is owned
+    // SOLELY by positionEnemyLegend: this function's --legendBottom (from the
+    // audio button's top) fought it every 450ms and let the roster protrude.
+    // (Bugfix 2026-12-04.)
+    const btn = byId('iapOpenFloating'); const panel = byId('skipHud');
     if(btn){
       btn.style.position='fixed'; btn.style.right='14px'; btn.style.left='auto';
       let top = 14;
       if(panel){ const r=panel.getBoundingClientRect(); const h=Math.max(btn.offsetHeight||44,44); top=Math.max(14, Math.round(r.top - h - 18)); }
       btn.style.top = top + 'px'; btn.style.bottom='auto';
-      if(legend){
-        const bottomGap = Math.max(90, Math.round(window.innerHeight - top + 10));
-        legend.style.setProperty('--legendBottom', bottomGap + 'px');
-      }
     }
   }
   function patchLegendBounds(){
+    // The roster's top is owned SOLELY by positionEnemyLegend (top mount
+    // spot). Do NOT set legend.style.top here: a hard '120px' here fought
+    // the 1s positionEnemyLegend interval and the roster glitched between
+    // the two mount spots (24px <-> 120px) ~21x in 6s. (Bugfix 2026-12-04.)
     const legend = byId('enemyLegend'); if(!legend) return;
-    const head = byId('enemyLegendHead'); const top = Math.max(120, Math.round((head && head.getBoundingClientRect().top) || 180));
-    legend.style.top = '120px';
     positionAudioAndLegend();
   }
   function ensureGeoPills(){
@@ -24126,9 +24127,12 @@ document.addEventListener("DOMContentLoaded", function(){
 
   function pinAudioAndLegend(){
     if(globalThis.__RIFT_MENU_CONSTITUTION__) return; /* SURGERY: layout owned by constitution */
+    // Positions ONLY the floating audio button. The roster's bottom/maxHeight
+    // are owned SOLELY by positionEnemyLegend: this function's bottom +
+    // maxHeight (from the audio button's top) fought it every 350ms and let
+    // the roster protrude. (Bugfix 2026-12-04.)
     const btn = byId('iapOpenFloating');
     const toggle = byId('skipHud');
-    const legend = byId('enemyLegend');
     if(btn){
       btn.style.position = 'fixed';
       btn.style.right = '14px';
@@ -24138,12 +24142,6 @@ document.addEventListener("DOMContentLoaded", function(){
       const top = Math.max(14, Math.round(toggleTop - Math.max(44, btn.offsetHeight || 44) - 18));
       btn.style.top = top + 'px';
       btn.style.zIndex = '99999';
-      if(legend){
-        const gap = Math.max(100, Math.round(W.innerHeight - top + 8));
-        legend.style.setProperty('--legendBottom', gap + 'px');
-        legend.style.bottom = gap + 'px';
-        legend.style.maxHeight = 'calc(100vh - 120px - ' + gap + 'px)';
-      }
     }
   }
 
