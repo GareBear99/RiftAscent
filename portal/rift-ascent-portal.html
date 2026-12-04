@@ -3498,8 +3498,27 @@ const isFiniteNumber = (v)=> (typeof v==="number" && Number.isFinite(v));
             <span class="iosSwitch" aria-hidden="true"></span>
           </div>
         </div>
+        <div id="cheatRows" style="display:flex;flex-direction:column;gap:10px;width:100%;min-width:0">
+          <div class="iosToggleRow" style="justify-content:flex-end">
+            <button id="fastForwardWaveBtn" class="iosActionBtn" title="Spawn all remaining enemies for this wave instantly">Fast Forward Wave <span class="iosActionKey">[F]</span></button>
+          </div>
 
-
+          <div style="margin-top:4px;padding-top:8px;border-top:1px solid rgba(255,255,255,.10)">
+            <div class="iosToggleRow">
+              <div class="iosToggleLabel"><span>Unlock Cheats</span><span class="iosToggleKey" id="cheatLockHint">1000 ACH</span></div>
+              <div class="iosSwitchWrap">
+                <input id="cheatUnlockToggle" type="checkbox" disabled title="Cheat dev bypass is OFF in release builds (set RIFT_CHEAT_DEV_BYPASS=true before load to re-enable for dev)" />
+                <span class="iosSwitch" aria-hidden="true"></span>
+              </div>
+            </div>
+            <div class="iosToggleRow" style="justify-content:flex-end;margin-top:6px">
+              <button id="cheatWave99Btn" class="iosActionBtn" disabled title="Prestige Cycle only. Jumps to Wave 99. Cancels leaderboard submissions until death.">Jump to Wave 99</button>
+            </div>
+            <div id="cheatLbBanner" style="display:none;margin-top:6px;font-size:10px;line-height:1.35;opacity:.9;color:#ffb4b4;letter-spacing:.02em">
+              CHEAT ACTIVE • LB cancelled • no prestige gains until death
+            </div>
+          </div>
+        </div>
         </div>
 `;
     
@@ -3559,78 +3578,46 @@ const isFiniteNumber = (v)=> (typeof v==="number" && Number.isFinite(v));
 
 document.body.appendChild(_skipHud);
     try{ positionCornerAudioBtn(); }catch(e){}  }
-  // CHEATS live in their own panel, away from the run toggles (bugfix 2026-12-04:
-  // Gary: cheats should not be in the RUN TOGGLES panel). Same look/width as
-  // #skipHud, placed to its LEFT so it never overlaps the WAVE ROSTER above or
-  // the toggles beside it. Element IDs are unchanged, so all cheat wiring
-  // (Fast Forward, Unlock Cheats, Jump to Wave 99, the LB banner, and the pause
-  // menu's proxy clicks) keeps working. Fast Forward Wave is NOT cheat-gated
-  // (it only needs a live wave), so the panel stays visible; the gated cheats
-  // inside it stay locked until all achievements are earned, as before.
-  let _cheatHud = document.getElementById("cheatHud");
-  if(!_cheatHud){
-    _cheatHud = document.createElement("div");
-    _cheatHud.id = "cheatHud";
-    _cheatHud.style.position = "fixed";
-    _cheatHud.style.right = "calc(14px + var(--riftRightPanelW, 240px) + 10px)";
-    _cheatHud.style.bottom = "86px";
-    _cheatHud.style.zIndex = "100050";
-    _cheatHud.style.pointerEvents = "auto";
-    _cheatHud.style.padding = "8px 10px";
-    _cheatHud.style.borderRadius = "12px";
-    _cheatHud.style.border = "1px solid rgba(255,255,255,.14)";
-    _cheatHud.style.background = "linear-gradient(180deg,rgba(15,15,24,.78),rgba(10,10,18,.72))";
-    _cheatHud.style.backdropFilter = "blur(10px)";
-    _cheatHud.style.boxShadow = "0 16px 40px rgba(0,0,0,.35)";
-    _cheatHud.style.fontSize = "12px";
-    _cheatHud.style.color = "rgba(236,236,255,.92)";
-    _cheatHud.style.width = "var(--riftRightPanelW, 240px)";
-    _cheatHud.style.minWidth = "var(--riftRightPanelW, 240px)";
-    _cheatHud.style.maxWidth = "calc(100vw - 28px)";
-    _cheatHud.style.boxSizing = "border-box";
-    // Hidden on the main menu (it would sit on top of the centered menu buttons
-    // and block them); shown only during gameplay, following the main HUD.
-    _cheatHud.style.display = "none";
-    _cheatHud.innerHTML = `
-      <div style="display:flex;flex-direction:column;gap:10px;width:100%;min-width:0">
-        <div class="iosToggleRow" style="justify-content:flex-end">
-          <button id="fastForwardWaveBtn" class="iosActionBtn" title="Spawn all remaining enemies for this wave instantly">Fast Forward Wave <span class="iosActionKey">[F]</span></button>
-        </div>
-        <div style="margin-top:4px;padding-top:8px;border-top:1px solid rgba(255,255,255,.10)">
-          <div class="iosToggleRow">
-            <div class="iosToggleLabel"><span>Unlock Cheats</span><span class="iosToggleKey" id="cheatLockHint">1000 ACH</span></div>
-            <div class="iosSwitchWrap">
-              <input id="cheatUnlockToggle" type="checkbox" disabled title="Cheat dev bypass is OFF in release builds (set RIFT_CHEAT_DEV_BYPASS=true before load to re-enable for dev)" />
-              <span class="iosSwitch" aria-hidden="true"></span>
-            </div>
-          </div>
-          <div class="iosToggleRow" style="justify-content:flex-end;margin-top:6px">
-            <button id="cheatWave99Btn" class="iosActionBtn" disabled title="Prestige Cycle only. Jumps to Wave 99. Cancels leaderboard submissions until death.">Jump to Wave 99</button>
-          </div>
-          <div id="cheatLbBanner" style="display:none;margin-top:6px;font-size:10px;line-height:1.35;opacity:.9;color:#ffb4b4;letter-spacing:.02em">
-            CHEAT ACTIVE • LB cancelled • no prestige gains until death
-          </div>
-        </div>
-      </div>
-`;
-    document.body.appendChild(_cheatHud);
-    // Follow the main HUD: visible during gameplay, hidden on the menu.
-    // (Same rule as the HUD tab: the HUD is display:block in PLAY, none on menu.)
+  // CHEATS stay in RUN TOGGLES (Gary 2026-12-04: the separate CHEATS panel
+  // sat in the middle of the screen at itch size and made the game
+  // unplayable). They are OUT of Infinite Heat: the #cheatRows group inside
+  // #skipHud is hidden whenever the current run mode is INFINITE. The free
+  // edition is Infinite Heat only, so cheats never show there; Prestige
+  // Cycle runs show them in RUN TOGGLES as before.
+  function __riftCheatsHiddenInMode(){
+    try{ if(typeof MODE !== "undefined" && typeof mode !== "undefined") return mode === MODE.INFINITE; }catch(_e){}
     try{
-      const __hud = document.getElementById("hud");
-      const __syncCheatHud = ()=>{
-        try{
-          const shown = __hud && __hud.style.display !== "none" && getComputedStyle(__hud).display !== "none";
-          _cheatHud.style.display = shown ? "block" : "none";
-        }catch(_e){}
-      };
-      __syncCheatHud();
-      if(__hud && window.MutationObserver){
-        const __mo = new MutationObserver(__syncCheatHud);
-        __mo.observe(__hud, {attributes:true, attributeFilter:["style"]});
-      }
+      const __mt = document.getElementById("modeTxt");
+      if(__mt){ const __t = String(__mt.textContent || "").trim();
+        if(__t === "Infinite Heat") return true;
+        if(__t === "Prestige Cycle") return false; }
+    }catch(_e){}
+    try{
+      const __P = (typeof window !== "undefined" && window.__RIFT_PRODUCT) || null;
+      if(__P && __P.currentEdition === "infinite_heat") return true;
+    }catch(_e){}
+    return true;
+  }
+  function __syncCheatRows(){
+    try{
+      const __rows = document.getElementById("cheatRows");
+      if(!__rows) return;
+      __rows.style.display = __riftCheatsHiddenInMode() ? "none" : "flex";
     }catch(_e){}
   }
+  try{
+    __syncCheatRows();
+    const __hudEl = document.getElementById("hud");
+    if(__hudEl && window.MutationObserver){
+      const __moRows = new MutationObserver(__syncCheatRows);
+      __moRows.observe(__hudEl, {attributes:true, attributeFilter:["style"]});
+    }
+    const __mtEl = document.getElementById("modeTxt");
+    if(__mtEl && window.MutationObserver){
+      const __moMode = new MutationObserver(__syncCheatRows);
+      __moMode.observe(__mtEl, {childList:true, characterData:true, subtree:true});
+    }
+  }catch(_e){}
   const skipHudToggle = document.getElementById("skipHudToggle");
   const autoMoveHudToggle = document.getElementById("autoMoveHudToggle");
   const autoShootHudToggle = document.getElementById("autoShootHudToggle");
@@ -3772,6 +3759,11 @@ syncSkipToggles();
   // ===== Fast Forward Wave (spawn all remaining enemies immediately) =====
   const fastForwardWaveBtn = document.getElementById("fastForwardWaveBtn");
   function _ffCan(){
+    // Cheats are OUT of Infinite Heat (Gary 2026-12-04): Fast Forward only
+    // runs in Prestige Cycle, matching the Wave 99 / Skip Waves gates.
+    // Hiding the buttons alone would leave the F key working, so the gate
+    // lives here, where the button, the F key, and the pause proxy all funnel.
+    try{ if(typeof MODE !== "undefined" && typeof mode !== "undefined" && mode !== MODE.CYCLE) return false; }catch(_e){}
     try{ return (state===STATE.PLAY) && (typeof spawnRemaining==="number") && spawnRemaining>0; }catch(e){ return false; }
   }
   function fastForwardWave(why){
@@ -26828,7 +26820,6 @@ body[data-ui-compact="1"] #cycleVictoryOverlay .footer .right > *{
 /* LEGEND CHARTER: the right column is three sovereign panels, visually distinct */
 #skipHud{ border:1px solid rgba(142,162,255,.38) !important; border-radius:14px !important; background:rgba(8,10,20,.86) !important; box-shadow:0 10px 34px rgba(0,0,0,.5) !important; padding:10px !important; }
 #skipHud::before{ content:'RUN TOGGLES'; display:block; font:800 10px/1 system-ui,sans-serif; letter-spacing:.14em; color:rgba(200,212,255,.85); margin:2px 2px 8px; }
-#cheatHud::before{ content:'CHEATS'; display:block; font:800 10px/1 system-ui,sans-serif; letter-spacing:.14em; color:rgba(255,180,180,.9); margin:2px 2px 8px; }
 #enemyLegend{ border:1px solid rgba(255,196,110,.30) !important; }
 #milestoneGatePanel{ position:fixed; left:12px; z-index:215 !important; }
 /* Docs + audio overlays are modal dialogs opened OVER the menu (scaling fix
