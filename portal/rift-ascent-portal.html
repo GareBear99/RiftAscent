@@ -7215,6 +7215,9 @@ try{ if(seedTag) seedTag.textContent = "seed: " + seed; }catch(_e){}
 
     // Ripple throttle: prevents overdraw spam when many kills/hits occur in a single second.
     let _lastEmitAt = 0;
+    // SPECTRUM TOP-CUT FIX state (Gary 2026-12-04): smoothed vertical
+    // display scale. See project()/draw(). 1 = no scaling.
+    let _yScale = 1;
     const _minEmitMs = 30;
 
 
@@ -7298,7 +7301,11 @@ try{ if(seedTag) seedTag.textContent = "seed: " + seed; }catch(_e){}
       // scales with the expanded world and covers the full screen.
       // At Z=1 (desktop) the factor is 1 -- desktop is unchanged.
       const vz = (typeof __viewZoom === "number" && __viewZoom > 0) ? (1 / __viewZoom) : 1;
-      return { sx: W()*0.5 + x*s, sy: H()*G.horizon - (y * vz)*s, s };
+      // SPECTRUM TOP-CUT FIX (Gary 2026-12-04): _yScale (set in draw())
+      // shrinks the vertical displacement just enough that the tallest
+      // peak fits inside the clip region with a margin, instead of being
+      // sliced off at yTop. 1 = no scaling (quiet / low tier).
+      return { sx: W()*0.5 + x*s, sy: H()*G.horizon - (y * vz * _yScale)*s, s };
     }
 
     function draw(ctx, t){
@@ -7323,7 +7330,17 @@ try{ if(seedTag) seedTag.textContent = "seed: " + seed; }catch(_e){}
       ctx.rect(0, yTop, W(), H()-yTop);
       ctx.clip();
 
+      // SPECTRUM TOP-CUT FIX (Gary 2026-12-04): fit the tallest peak inside
+      // the clip region. The far row's excursion (y * vz * s) exceeds the
+      // headroom above the horizon (0.27*H) at high tier / loud audio, so
+      // the peaks were sliced off at yTop. Two passes: pass 1 computes the
+      // raw heights and the true peak |y| for THIS frame; the exact scale
+      // needed is k = (headroom - margin) / (peak * vz * sMax). The drawn
+      // scale (_yScale) shrinks instantly when k drops and releases slowly
+      // (0.05/frame) when k rises, so the wave still pulses with the audio
+      // but the tallest peak is guaranteed to fit with an 8 CSS px margin.
       const rows = [];
+      let __yPeak = 0;
       for(let zi=0; zi<=G.nz; zi++){
         const z = startZ + zi*G.dz;
         const row = new Array(G.nx+1);
@@ -7331,9 +7348,26 @@ try{ if(seedTag) seedTag.textContent = "seed: " + seed; }catch(_e){}
           const x0 = (xi - G.nx/2)*G.dx;
           const x = x0 * (1 - tunnel * (zi/(G.nz+1)));
           const y = heightAt(x, z, t, tier);
-          row[xi] = project(x, y, z);
+          const __ay = y < 0 ? -y : y;
+          if(__ay > __yPeak) __yPeak = __ay;
+          row[xi] = [x, y, z];
         }
         rows.push(row);
+      }
+      const __vz = (typeof __viewZoom === "number" && __viewZoom > 0) ? (1 / __viewZoom) : 1;
+      const __headroom = H()*(G.horizon - G.floorTop);
+      const __marginW = 8 * __vz; // 8 CSS px top margin, in world units
+      const __sMax = G.fov / Math.max(40, startZ - G.camZ); // far-row scale (2.8)
+      const __kNeed = (__headroom - __marginW) / Math.max(1e-6, __yPeak * __vz * __sMax);
+      const __kTarget = Math.min(1, __kNeed);
+      if(__kTarget < _yScale) _yScale = __kTarget;
+      else _yScale += (__kTarget - _yScale) * 0.05;
+      for(let zi=0; zi<rows.length; zi++){
+        const row = rows[zi];
+        for(let xi=0; xi<row.length; xi++){
+          const __p = row[xi];
+          row[xi] = project(__p[0], __p[1], __p[2]);
+        }
       }
 
       // Glow pass
