@@ -59,7 +59,45 @@
     }
     html,body{height:100%;margin:0;background:linear-gradient(180deg,var(--bg0),var(--bg1));color:var(--text);
       font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial; overscroll-behavior:none; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; touch-action:manipulation}
-    canvas{display:block;width:100vw;height:100vh;image-rendering:pixelated;touch-action:none}
+    canvas{display:block;width:100vw;height:100vh;height:100dvh;image-rendering:pixelated;touch-action:none}
+    /* === Responsive sizing for ANY screen/UI (iOS 2026-12-03) === */
+    /* Canvas already fills the viewport; dvh keeps it full-height when the
+       iOS Safari URL bar collapses/expands. HUD/menus use viewport-relative
+       widths so nothing overflows a narrow phone or a short landscape screen. */
+    @media(max-width:560px){
+      .hud{padding:8px 10px}
+      .hud .title{font-size:11px}
+      .hudHints{display:none}
+      .grid{grid-template-columns:1fr}
+      .shoplist{grid-template-columns:1fr}
+      .card{padding:14px 14px 12px 14px}
+      h1{font-size:19px}
+    }
+    @media(max-height:500px){
+      .hudHints{display:none}
+      .card{padding:12px 14px 10px 14px}
+      h1{font-size:18px}
+    }
+    @media(pointer:coarse){
+      button{min-height:44px}
+      .footer .right button{min-height:44px}
+    }
+    /* === Touch controls layout (iOS 2026-12-03) === */
+    #touchUI{position:fixed;inset:0;z-index:15;pointer-events:none}
+    #touchJoy{position:fixed;left:calc(16px + env(safe-area-inset-left,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.22);pointer-events:auto;touch-action:none;display:flex;align-items:center;justify-content:center}
+    #touchJoyKnob{width:56px;height:56px;border-radius:50%;background:rgba(182,92,255,.55);border:1px solid rgba(255,255,255,.35);pointer-events:none}
+    #touchBtns{position:fixed;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;justify-content:flex-end;max-width:62vw;pointer-events:none}
+    .touchBtn{pointer-events:auto;touch-action:none;-webkit-user-select:none;user-select:none;width:60px;height:60px;min-width:60px;min-height:60px;padding:0;border-radius:50%;font-size:12px;font-weight:900;background:rgba(20,20,36,.55);border:1px solid rgba(255,255,255,.25)}
+    .touchBtn.touchFire{width:76px;height:76px;min-width:76px;min-height:76px;background:rgba(182,92,255,.45);font-size:13px}
+    .touchBtn.touchPause{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));width:48px;height:48px;min-width:48px;min-height:48px}
+    .touchBtn.touchActive{filter:brightness(1.6);background:rgba(182,92,255,.75)}
+    @media(max-height:500px){
+      #touchJoy{width:108px;height:108px}
+      #touchJoyKnob{width:46px;height:46px}
+      .touchBtn{width:52px;height:52px;min-width:52px;min-height:52px}
+      .touchBtn.touchFire{width:64px;height:64px;min-width:64px;min-height:64px}
+    }
+
 
     body{padding-top:env(safe-area-inset-top,0);padding-right:env(safe-area-inset-right,0);padding-bottom:env(safe-area-inset-bottom,0);padding-left:env(safe-area-inset-left,0)}
     .overlay,.hud,.debug,.corner-hud,.corner-legend{max-width:calc(100vw - env(safe-area-inset-left,0) - env(safe-area-inset-right,0) - 24px)}
@@ -68,7 +106,7 @@
       position:fixed;left:12px;top:12px;z-index:10;
       background:linear-gradient(180deg,rgba(15,15,24,.78),rgba(10,10,18,.72));
       border:1px solid var(--line);border-radius:12px;padding:10px 12px;backdrop-filter:blur(10px);
-      box-shadow:0 16px 40px rgba(0,0,0,.35);min-width: 300px;
+      box-shadow:0 16px 40px rgba(0,0,0,.35);min-width:0;width:min(300px,calc(100vw - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px) - 24px));box-sizing:border-box;
     }
     .row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0}
     .title{font-weight:900;letter-spacing:.12em;text-transform:uppercase;font-size:12px;opacity:.9}
@@ -79,7 +117,7 @@
     .overlay{
       position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:20;
       background:radial-gradient(1000px 700px at 50% 40%, rgba(182,92,255,.12), rgba(0,0,0,.68));
-      backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);overflow-y:auto;
     }
     .card{
       width:min(920px, calc(100vw - 28px));
@@ -88,6 +126,7 @@
       border-radius:18px;
       padding:18px 18px 14px 18px;
       box-shadow:0 30px 90px rgba(0,0,0,.55);
+      max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow-y:auto;
     }
     h1{margin:0 0 6px 0;font-size:22px;letter-spacing:.06em}
     p{margin:8px 0;color:var(--muted);line-height:1.35}
@@ -1221,13 +1260,13 @@ border-radius:10px;padding:10px 12px;backdrop-filter: blur(6px);">
   <div class="row" style="margin-top:8px"><div class="small">Overdrive</div><div class="small"><span id="odTxt">0%</span></div></div>
   <div class="bar"><i id="odBar" style="background:linear-gradient(90deg, rgba(182,92,255,.95), rgba(107,255,184,.85)); width:0%"></i></div></div>
 
-  <div class="row" style="margin-top:10px">
+  <div class="row hudHints" style="margin-top:10px">
     <span class="kbd">WASD</span><span class="small">move</span>
     <span class="kbd">LMB</span><span class="small">shoot</span>
     <span class="kbd">RMB</span><span class="small">fireball</span>
     <span class="kbd">E</span><span class="small">bomb</span>
   </div>
-  <div class="row">
+  <div class="row hudHints">
     <span class="kbd">SHIFT</span><span class="small">dash (tap)</span>
     <span class="kbd">SPACE</span><span class="small">overdrive</span>
     <span class="kbd">B</span><span class="small">shop</span>
@@ -1236,6 +1275,22 @@ border-radius:10px;padding:10px 12px;backdrop-filter: blur(6px);">
 </div>
 
 <div class="debug" id="debug"></div>
+
+<!-- Touch controls (iOS 2026-12-03): virtual stick + buttons. Shown only on
+     touch-capable devices while PLAY is active (see __touchSyncVisibility).
+     Every button feeds the SAME inputs as keyboard/mouse (see __touchInit). -->
+<div id="touchUI" style="display:none" aria-hidden="true">
+  <div id="touchJoy" aria-label="Move stick"><div id="touchJoyKnob"></div></div>
+  <div id="touchBtns">
+    <button type="button" id="touchFireball" class="touchBtn">BALL</button>
+    <button type="button" id="touchBomb" class="touchBtn">BOMB</button>
+    <button type="button" id="touchDash" class="touchBtn">DASH</button>
+    <button type="button" id="touchOd" class="touchBtn">OD</button>
+    <button type="button" id="touchShop" class="touchBtn">SHOP</button>
+    <button type="button" id="touchFire" class="touchBtn touchFire">FIRE</button>
+  </div>
+  <button type="button" id="touchPause" class="touchBtn touchPause">II</button>
+</div>
 
 <div class="overlay" id="overlay">
   <div class="card" style="position:relative">
@@ -3160,6 +3215,8 @@ const isFiniteNumber = (v)=> (typeof v==="number" && Number.isFinite(v));
     ctx.setTransform(dpr,0,0,dpr,0,0);
   }
   window.addEventListener("resize", INTENT.wrap("window.resize", resize));
+  window.addEventListener("orientationchange", INTENT.wrap("window.orientationchange", resize));
+  try{ if(window.visualViewport) window.visualViewport.addEventListener("resize", INTENT.wrap("window.visualViewport.resize", resize)); }catch(_e){}
   resize();
 
   // ========= UI =========
@@ -3332,7 +3389,7 @@ const isFiniteNumber = (v)=> (typeof v==="number" && Number.isFinite(v));
           <div class="iosToggleRow">
             <div class="iosToggleLabel"><span>Unlock Cheats</span><span class="iosToggleKey" id="cheatLockHint">1000 ACH</span></div>
             <div class="iosSwitchWrap">
-              <input id="cheatUnlockToggle" type="checkbox" disabled title="DEV bypass on — set RIFT_CHEAT_DEV_BYPASS=false for release lock" />
+              <input id="cheatUnlockToggle" type="checkbox" disabled title="Cheat dev bypass is OFF in release builds (set RIFT_CHEAT_DEV_BYPASS=true before load to re-enable for dev)" />
               <span class="iosSwitch" aria-hidden="true"></span>
             </div>
           </div>
@@ -4553,6 +4610,102 @@ window.addEventListener('focus', INTENT.wrap('window.focus.padJoinSync', ()=>{ t
   window.addEventListener("mousedown", INTENT.wrap("window.mousedown", e => { if(e.button===0) { mouse.down=true; mouse.x = e.clientX; mouse.y = e.clientY; __noteMouse("shoot"); } if(e.button===2) mouse.rdown=true; }));
   window.addEventListener("mouseup", INTENT.wrap("window.mouseup", e => { if(e.button===0) mouse.down=false; if(e.button===2) mouse.rdown=false; }));
   window.addEventListener("contextmenu", INTENT.wrap("window.contextmenu", e => e.preventDefault()));
+
+  // ========= Touch controls (iOS 2026-12-03) =========
+  // Virtual gamepad: left stick = move, right buttons = the SAME actions as
+  // keyboard/mouse (FIRE = LMB hold, BALL = RMB fireball, BOMB = E,
+  // DASH = Shift tap, OD = Space tap, SHOP = B, pause = Esc). The buttons feed
+  // the inputs the game loop already reads (keys / pressed / mouse /
+  // spaceTapQueued / __RIFT_TOUCH), so no gameplay code path is duplicated.
+  // Aim while touch-firing is the nearest living enemy (see the
+  // __RIFT_TOUCH hook in update()); touch has no mouse cursor to aim with.
+  // Touch is P1 only; local co-op P2 still needs a keyboard/gamepad.
+  const __RIFT_TOUCH = { active:false, moveX:0, moveY:0, shoot:false, fireball:false };
+  try{ globalThis.__RIFT_TOUCH = __RIFT_TOUCH; }catch(_e){}
+  function __touchIsCapable(){
+    try{
+      if(window.__RIFT_PLATFORM && window.__RIFT_PLATFORM.touch) return true;
+      if(('ontouchstart' in window) || (navigator.maxTouchPoints||0) > 0) return true;
+      if(window.matchMedia && window.matchMedia('(pointer: coarse)').matches) return true;
+    }catch(_e){}
+    return false;
+  }
+  function __touchSyncVisibility(){
+    try{
+      var ui = document.getElementById('touchUI');
+      if(!ui) return;
+      var show = __touchIsCapable() && (typeof state !== 'undefined' && typeof STATE !== 'undefined' && state === STATE.PLAY);
+      ui.style.display = show ? 'block' : 'none';
+    }catch(_e){}
+  }
+  function __touchInit(){
+    try{
+      var ui = document.getElementById('touchUI');
+      if(!ui) return;
+      var joy = document.getElementById('touchJoy');
+      var knob = document.getElementById('touchJoyKnob');
+      var joyId = null;
+      function joySet(e){
+        try{
+          var r = joy.getBoundingClientRect();
+          if(!r || !r.width || !r.height) return; // zero-size rect: no valid stick vector
+          var cx = r.left + r.width/2, cy = r.top + r.height/2;
+          var dx = (e.clientX - cx) / (r.width/2), dy = (e.clientY - cy) / (r.height/2);
+          var m = Math.hypot(dx,dy);
+          if(m > 1){ dx/=m; dy/=m; m=1; }
+          if(m < 0.12){ dx=0; dy=0; }
+          __RIFT_TOUCH.moveX = dx; __RIFT_TOUCH.moveY = dy;
+          __RIFT_TOUCH.active = (dx!==0 || dy!==0);
+          if(knob) knob.style.transform = 'translate(' + (dx*34) + 'px,' + (dy*34) + 'px)';
+        }catch(_e){}
+      }
+      function joyEnd(e){
+        try{
+          if(joyId!==null && e.pointerId!==undefined && e.pointerId!==joyId) return;
+          joyId=null; __RIFT_TOUCH.moveX=0; __RIFT_TOUCH.moveY=0; __RIFT_TOUCH.active=false;
+          if(knob) knob.style.transform='translate(0px,0px)';
+        }catch(_e){}
+      }
+      if(joy){
+        joy.addEventListener('pointerdown', function(e){ try{ e.preventDefault(); e.stopPropagation(); joyId=e.pointerId; try{ joy.setPointerCapture(e.pointerId); }catch(_c){} joySet(e); }catch(_e){} }, {passive:false});
+        joy.addEventListener('pointermove', function(e){ if(e.pointerId!==joyId) return; try{ e.preventDefault(); }catch(_e){} joySet(e); }, {passive:false});
+        joy.addEventListener('pointerup', joyEnd);
+        joy.addEventListener('pointercancel', joyEnd);
+      }
+      function holdBtn(id, on, off){
+        var b=document.getElementById(id); if(!b) return;
+        b.addEventListener('pointerdown', function(e){ try{ e.preventDefault(); e.stopPropagation(); try{ b.setPointerCapture(e.pointerId); }catch(_c){} b.classList.add('touchActive'); on(); }catch(_e){} }, {passive:false});
+        function up(){ try{ b.classList.remove('touchActive'); off(); }catch(_e){} }
+        b.addEventListener('pointerup', up);
+        b.addEventListener('pointercancel', up);
+        b.addEventListener('lostpointercapture', up);
+      }
+      function tapBtn(id, fn){
+        var b=document.getElementById(id); if(!b) return;
+        b.addEventListener('pointerdown', function(e){ try{ e.preventDefault(); e.stopPropagation(); b.classList.add('touchActive'); setTimeout(function(){ try{ b.classList.remove('touchActive'); }catch(_e){} }, 120); fn(); }catch(_e){} }, {passive:false});
+      }
+      holdBtn('touchFire', function(){ __RIFT_TOUCH.shoot=true; }, function(){ __RIFT_TOUCH.shoot=false; });
+      holdBtn('touchFireball', function(){ __RIFT_TOUCH.fireball=true; }, function(){ __RIFT_TOUCH.fireball=false; });
+      tapBtn('touchBomb', function(){ try{ pressed.add('e'); }catch(_e){} });
+      tapBtn('touchDash', function(){ try{ keys.add('shift'); pressed.add('shift'); setTimeout(function(){ try{ keys.delete('shift'); }catch(_e){} }, 120); }catch(_e){} });
+      tapBtn('touchOd', function(){ try{ spaceTapQueued = true; }catch(_e){} });
+      tapBtn('touchShop', function(){
+        try{
+          if(typeof state==='undefined' || typeof STATE==='undefined' || typeof MODE==='undefined') return;
+          if(state===STATE.PLAY){
+            if(mode===MODE.INFINITE && typeof openShop==='function') openShop(false);
+            else if(typeof notify==='function') notify('Upgrades are round-gated in Prestige. (Auto-opens on wave clear)');
+          } else if(state===STATE.SHOP && typeof closeShop==='function'){ closeShop(); }
+        }catch(_e){}
+      });
+      tapBtn('touchPause', function(){ try{ if(typeof togglePause==='function') togglePause('touch'); }catch(_e){} });
+      try{ setInterval(__touchSyncVisibility, 250); }catch(_e){}
+      __touchSyncVisibility();
+      // If platform detection missed touch, show on first real touch.
+      window.addEventListener('touchstart', function(){ try{ __touchSyncVisibility(); }catch(_e){} }, {passive:true});
+    }catch(_e){}
+  }
+  try{ if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded', __touchInit); } else { __touchInit(); } }catch(_e){}
 
   function notify(msg, ms){
     try{ if(typeof toast === "function") return toast(String(msg||""), ms||2200); }catch(_e){}
@@ -12103,7 +12256,9 @@ if(__device==="gamepad" && __pad){
   if(keys.has("d")) mx+=1;
 }
 
-const __manualMove = (__device==="gamepad") ? (Math.hypot(mx,my) > 0.01) : (keys.has("w")||keys.has("a")||keys.has("s")||keys.has("d"));
+    // Touch stick (virtual gamepad): same movement vector as WASD / left stick.
+    try{ if(typeof __RIFT_TOUCH !== "undefined" && __RIFT_TOUCH && __RIFT_TOUCH.active){ mx = __RIFT_TOUCH.moveX||0; my = __RIFT_TOUCH.moveY||0; } }catch(_e){}
+const __manualMove = (__device==="gamepad") ? (Math.hypot(mx,my) > 0.01) : (keys.has("w")||keys.has("a")||keys.has("s")||keys.has("d") || (typeof __RIFT_TOUCH !== "undefined" && !!(__RIFT_TOUCH && __RIFT_TOUCH.active)));
 if(__manualMove){
   try{ __RIFT_INPUT.lastMove = __riftNow(); }catch(e){}
 }
@@ -12214,9 +12369,17 @@ let   __device2 = (typeof __dev!=="undefined") ? __dev : (((typeof __activeDevic
 try{ if(mouse && mouse.down) __device2 = "mouse"; }catch(e){}
 const __pad2 = (typeof __pad!=="undefined") ? __pad : (globalThis.__RIFT_INPUT ? globalThis.__RIFT_INPUT.pad : null);
 
+    // Touch fire: aim at the nearest living enemy (touch has no mouse cursor).
+    try{
+      if(typeof __RIFT_TOUCH !== "undefined" && __RIFT_TOUCH && (__RIFT_TOUCH.shoot || __RIFT_TOUCH.fireball) && state===STATE.PLAY){
+        var __tb=null, __td=1e18;
+        for(var __ti=0; __ti<enemies.length; __ti++){ var __te=enemies[__ti]; if(!__te||__te.dead||__te.hp<=0) continue; var __tdd=(__te.x-player.x)*(__te.x-player.x)+(__te.y-player.y)*(__te.y-player.y); if(__tdd<__td){ __td=__tdd; __tb=__te; } }
+        if(__tb){ mouse.x=__tb.x; mouse.y=__tb.y; }
+      }
+    }catch(_e){}
 const __manualShoot =
   // Highest priority: mouse hold-to-shoot (must work even while moving with keys)
-  (!!mouse.down) ? true :
+  (!!mouse.down || (typeof __RIFT_TOUCH !== "undefined" && !!(__RIFT_TOUCH && __RIFT_TOUCH.shoot))) ? true :
   // Gamepad shoot
   (__device2==="gamepad" && __pad2) ? !!__pad2.shoot :
   // Keyboard shoot (space hold)
@@ -12251,7 +12414,7 @@ if((__manualShoot || __allowAutoShoot) && player.fireCooldown<=0){
     }
 
     // fireball
-    if(mouse.rdown){
+    if(mouse.rdown || (typeof __RIFT_TOUCH !== "undefined" && !!(__RIFT_TOUCH && __RIFT_TOUCH.fireball))){
       castFireball();
     }
 
@@ -14535,9 +14698,13 @@ function ach_toast(id){
   // ===== RELEASE FLAG =====
   // true  = testing: skip 1000-achievement lock
   // false = release: require full achievement completion
-  // Flip to false before shipping.
+  // RELEASE LOCK (flipped 2026-12-03 for the iOS release builds): default FALSE.
+  // Dev override: set window.RIFT_CHEAT_DEV_BYPASS = true in a script that runs
+  // BEFORE this file loads, or flip this line in a local dev copy only.
+  // Never ship a release build with this true: it grants the Wave 99 cheat
+  // without the 1000-achievement requirement.
   if(typeof globalThis.RIFT_CHEAT_DEV_BYPASS === "undefined"){
-    globalThis.RIFT_CHEAT_DEV_BYPASS = true;
+    globalThis.RIFT_CHEAT_DEV_BYPASS = false;
   }
 
   function _achFull(){
@@ -22439,7 +22606,7 @@ document.addEventListener("DOMContentLoaded", function(){
 
     var PRODUCT = window.__RIFT_PRODUCT || (window.__RIFT_PRODUCT = {});
     PRODUCT.sku = PRODUCT.sku || 'full_standalone';
-    PRODUCT.currentEdition = PRODUCT.currentEdition || 'full';
+    PRODUCT.currentEdition = PRODUCT.currentEdition || 'infinite_heat';
     PRODUCT.futureFreeEdition = PRODUCT.futureFreeEdition || 'infinite_heat';
     PRODUCT.canAccessMode = function(modeName){
       var m = String(modeName || '').toUpperCase();
@@ -22500,7 +22667,7 @@ document.addEventListener("DOMContentLoaded", function(){
     //            it reports "not wired" and NEVER pretends the purchase succeeded.
     //   web    — no in-game purchase. Unlock Full opens the itch page (STORE_URLS.itch).
     //            The itch page will host free browser play (Infinite Heat) + a $1.99
-    //            downloadable full build; its URL is set in STORE_URLS.itch.
+    //            downloadable full build; its URL is set in STORE_URLS.itch below.
     // Entitlements (noAds + full edition) persist in localStorage under the game's
     // save namespace (rift_ascent_v34_prod:store) — separate from the progression
     // save, so a save wipe (SHIFT+R) does not revoke a purchase.
@@ -22612,7 +22779,7 @@ document.addEventListener("DOMContentLoaded", function(){
         }
         // Unlock Full: every platform, routed per platform.
         html += '<div style="display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:12px;border-radius:12px;border:1px solid rgba(170,120,255,.4);background:rgba(40,22,80,.35)">'
-          + '<div style="min-width:0;flex:1 1 220px"><div style="font-weight:900">Unlock Full Game — $1.99</div><div class="small" style="opacity:.8;margin-top:2px">Prestige Cycle, daily challenges, leaderboards, co-op — and no ads included.</div>'
+          + '<div style="min-width:0;flex:1 1 220px"><div style="font-weight:900">Unlock Full Game — $1.99</div><div class="small" style="opacity:.8;margin-top:2px">Prestige Cycle and daily challenges — and no ads included. Local leaderboards and local co-op are included in both editions.</div>'
           + '<div class="small" style="opacity:.65;margin-top:4px">Full includes no ads, so you don\'t need Remove Ads too.</div></div>'
           + '<button id="storeBuyFull" class="secondary" style="cursor:pointer;flex:none">Buy — $1.99</button></div>';
       }

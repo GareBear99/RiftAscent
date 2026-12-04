@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- In-App Purchase needs NO entitlement key: the capability is granted
+	     by the App Store Connect agreement + the paid-apps contract, not by
+	     an entitlement. This file exists so the project has an explicit
+	     entitlements file to sign with; it intentionally carries no keys.
+	     Do NOT add an in-app-purchase entitlement — none exists. -->
+</dict>
+</plist>

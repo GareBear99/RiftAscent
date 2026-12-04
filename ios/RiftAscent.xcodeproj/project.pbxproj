@@ -1,0 +1,355 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		5E028F0D7BCA40C1ABC5C0BF /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E731AC3A573407896941A11 /* AppDelegate.swift */; };
+		230005C14F074B34A6888A82 /* ViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7DA1E46E4E74986ACB860E2 /* ViewController.swift */; };
+		43C710EFE17746698981AA1A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 005C3071A96F475F87C1919E /* Assets.xcassets */; };
+		BA0D39710AB7488780450CCD /* rift-ascent-free.html in Resources */ = {isa = PBXBuildFile; fileRef = 470E07B1F0F842AA989F7898 /* rift-ascent-free.html */; };
+		DDA129CDD0D34B2DA9B03399 /* Bridge.js in Resources */ = {isa = PBXBuildFile; fileRef = 60BCFB57C43B464AB532096D /* Bridge.js */; };
+		E5CCA6CA605B4432B02AFE3B /* StoreManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45B33947AD57452CBBB03A0A /* StoreManager.swift */; };
+		F11B665A9A894050A938EA87 /* StoreKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = BA33773CBA6F44F29E900370 /* StoreKit.framework */; };
+		F8E7448D902F425E8EF9FF05 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = F3FC815CFD47417DB87E4035 /* LaunchScreen.storyboard */; };
+		6FC65DC53FEB47A5A3FC27B2 /* WebKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 115DFDE0A40B4DE49F07FEB8 /* WebKit.framework */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		005C3071A96F475F87C1919E /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		115DFDE0A40B4DE49F07FEB8 /* WebKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WebKit.framework; path = System/Library/Frameworks/WebKit.framework; sourceTree = SDKROOT; };
+		385361BD7DCE44AF831B54CD /* RiftAscent.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = RiftAscent.entitlements; sourceTree = "<group>"; };
+		45B33947AD57452CBBB03A0A /* StoreManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreManager.swift; sourceTree = "<group>"; };
+		470E07B1F0F842AA989F7898 /* rift-ascent-free.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = rift-ascent-free.html; sourceTree = "<group>"; };
+		60BCFB57C43B464AB532096D /* Bridge.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = Bridge.js; sourceTree = "<group>"; };
+		9E731AC3A573407896941A11 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		BA33773CBA6F44F29E900370 /* StoreKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = StoreKit.framework; path = System/Library/Frameworks/StoreKit.framework; sourceTree = SDKROOT; };
+		DB8A823D547E4F2EAADCF416 /* RiftAscent.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = RiftAscent.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		E7DA1E46E4E74986ACB860E2 /* ViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewController.swift; sourceTree = "<group>"; };
+		ECC9AA09952648148EF939EE /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		F3FC815CFD47417DB87E4035 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		769316BC93484377A23085E7 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F11B665A9A894050A938EA87 /* StoreKit.framework in Frameworks */,
+				6FC65DC53FEB47A5A3FC27B2 /* WebKit.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		3D21061C26464480866827C6 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				BA33773CBA6F44F29E900370 /* StoreKit.framework */,
+				115DFDE0A40B4DE49F07FEB8 /* WebKit.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		63F39CAA83C24C41A7A37D75 /* RiftAscent */ = {
+			isa = PBXGroup;
+			children = (
+				9E731AC3A573407896941A11 /* AppDelegate.swift */,
+				E7DA1E46E4E74986ACB860E2 /* ViewController.swift */,
+				45B33947AD57452CBBB03A0A /* StoreManager.swift */,
+				60BCFB57C43B464AB532096D /* Bridge.js */,
+				470E07B1F0F842AA989F7898 /* rift-ascent-free.html */,
+				005C3071A96F475F87C1919E /* Assets.xcassets */,
+				F3FC815CFD47417DB87E4035 /* LaunchScreen.storyboard */,
+				ECC9AA09952648148EF939EE /* Info.plist */,
+				385361BD7DCE44AF831B54CD /* RiftAscent.entitlements */,
+			);
+			path = RiftAscent;
+			sourceTree = "<group>";
+		};
+		E38347038AD54282AE044649 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				DB8A823D547E4F2EAADCF416 /* RiftAscent.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		FEA5957A31F84FADAEA143E0 = {
+			isa = PBXGroup;
+			children = (
+				63F39CAA83C24C41A7A37D75 /* RiftAscent */,
+				3D21061C26464480866827C6 /* Frameworks */,
+				E38347038AD54282AE044649 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		B1496B6234CF48879133CC5A /* RiftAscent */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5B9F8140A47F49BB8BCEBA31 /* Build configuration list for PBXNativeTarget "RiftAscent" */;
+			buildPhases = (
+				79C4A1AF28F547E19ED645F1 /* Sources */,
+				769316BC93484377A23085E7 /* Frameworks */,
+				3DCD6618C8FF4591874197D0 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = RiftAscent;
+			productName = RiftAscent;
+			productReference = DB8A823D547E4F2EAADCF416 /* RiftAscent.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		B75FA9DF87F14FBF8774D75F /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					B1496B6234CF48879133CC5A = {
+						CreatedOnToolsVersion = 16.0;
+					};
+				};
+			};
+			buildConfigurationList = 19B980AECED14D4F9DE226BD /* Build configuration list for PBXProject "RiftAscent" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = FEA5957A31F84FADAEA143E0;
+			productRefGroup = E38347038AD54282AE044649 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				B1496B6234CF48879133CC5A /* RiftAscent */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		3DCD6618C8FF4591874197D0 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F8E7448D902F425E8EF9FF05 /* LaunchScreen.storyboard in Resources */,
+				43C710EFE17746698981AA1A /* Assets.xcassets in Resources */,
+				DDA129CDD0D34B2DA9B03399 /* Bridge.js in Resources */,
+				BA0D39710AB7488780450CCD /* rift-ascent-free.html in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		79C4A1AF28F547E19ED645F1 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5E028F0D7BCA40C1ABC5C0BF /* AppDelegate.swift in Sources */,
+				230005C14F074B34A6888A82 /* ViewController.swift in Sources */,
+				E5CCA6CA605B4432B02AFE3B /* StoreManager.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		4FC7BAD811F44E25A4802EAE /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = RiftAscent/RiftAscent.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				INFOPLIST_FILE = RiftAscent/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.garebearproductionz.riftascent;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		90FEC5E1C59244208984F676 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = RiftAscent/RiftAscent.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				INFOPLIST_FILE = RiftAscent/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.garebearproductionz.riftascent;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		A3C49D14FAA346CD8EEBDFF0 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZE_NONNULL = YES;
+				CLANG_ANALYZE_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LOCALIZATION_PREFS_STRING = en;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		F04879D82E0B42FABD4E88D8 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZE_NONNULL = YES;
+				CLANG_ANALYZE_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LOCALIZATION_PREFS_STRING = en;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		19B980AECED14D4F9DE226BD /* Build configuration list for PBXProject "RiftAscent" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A3C49D14FAA346CD8EEBDFF0 /* Debug */,
+				F04879D82E0B42FABD4E88D8 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		5B9F8140A47F49BB8BCEBA31 /* Build configuration list for PBXNativeTarget "RiftAscent" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4FC7BAD811F44E25A4802EAE /* Debug */,
+				90FEC5E1C59244208984F676 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = B75FA9DF87F14FBF8774D75F /* Project object */;
+}
