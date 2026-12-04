@@ -277,18 +277,6 @@
   .corner-hud .corner-v.is-warn{color:rgba(255,221,126,.98);}
 
 
-  .corner-legend .leg-peek{
-    padding:8px 12px;
-    border-top:1px solid rgba(255,255,255,.10);
-    display:none;
-  }
-
-  .corner-legend.is-peek .leg-peek{
-    max-height: 180px;
-    overflow:auto;
-  }
-  .corner-legend .leg-peek .leg-item{ margin-bottom:6px; }
-
   /* AAAA sizing: when open, pin between top stats and bottom toggles/audio; make body scroll (no overlap) */
   .corner-legend.is-open{
     /* AAAA: top/bottom are set dynamically via JS to match spacing between #cornerHud and #skipHud */
@@ -527,21 +515,6 @@
   .corner-legend .wr-empty{
     font-size:11px; opacity:.7; padding:6px 2px;
   }
-  .corner-legend .wr-peek-row{
-    display:flex; flex-wrap:wrap; gap:6px; align-items:center;
-  }
-  .corner-legend .wr-peek-chip{
-    display:inline-flex; align-items:center; gap:5px;
-    padding:4px 8px 4px 5px;
-    border-radius:999px;
-    border:1px solid rgba(255,255,255,.12);
-    background:rgba(0,0,0,.28);
-    font-size:11px; font-weight:800;
-  }
-  .corner-legend .wr-peek-chip .wr-icon{
-    width:22px; height:22px; flex:0 0 22px; border-radius:7px;
-  }
-  .corner-legend .wr-peek-chip .wr-icon svg{ width:14px; height:14px; }
   .corner-legend .wr-follow{
     display:flex; align-items:center; gap:6px;
     font-size:10px; opacity:.8; margin-bottom:6px;
@@ -869,7 +842,7 @@
   
 
     /* hotfix21: dark glass restored, purple glow pushed outward from the border */
-    .hud,.debug,.card,.pill,.item,.corner-legend,.corner-legend .leg-head,.corner-legend .leg-body,.corner-legend .leg-peek,
+    .hud,.debug,.card,.pill,.item,.corner-legend,.corner-legend .leg-head,.corner-legend .leg-body,
     #audioPluginOverlay .card,#pauseOverlay .card,#shopOverlay .card,#victoryOverlay .card{
       box-shadow:
         inset 0 0 0 1px rgba(255,255,255,.025),
@@ -879,7 +852,7 @@
         0 0 34px rgba(120,56,210,.10),
         0 10px 28px rgba(0,0,0,.34);
     }
-    .hud,.debug,.card,.pill,.item,.corner-legend,.corner-legend .leg-head,.corner-legend .leg-body,.corner-legend .leg-peek{
+    .hud,.debug,.card,.pill,.item,.corner-legend,.corner-legend .leg-head,.corner-legend .leg-body{
       border-color: rgba(194,128,255,.24);
       background-image:
         linear-gradient(180deg, rgba(255,255,255,.018), rgba(255,255,255,.008)),
@@ -943,7 +916,7 @@
 
 
     /* hotfix21: dark glass restored, purple glow pushed outward from the border */
-    .hud,.debug,.card,.pill,.item,.corner-legend,.corner-legend .leg-head,.corner-legend .leg-body,.corner-legend .leg-peek,
+    .hud,.debug,.card,.pill,.item,.corner-legend,.corner-legend .leg-head,.corner-legend .leg-body,
     #audioPluginOverlay .card,#pauseOverlay .card,#shopOverlay .card,#victoryOverlay .card{
       box-shadow:
         inset 0 0 0 1px rgba(255,255,255,.025),
@@ -953,7 +926,7 @@
         0 0 34px rgba(120,56,210,.10),
         0 10px 28px rgba(0,0,0,.34);
     }
-    .hud,.debug,.card,.pill,.item,.corner-legend,.corner-legend .leg-head,.corner-legend .leg-body,.corner-legend .leg-peek{
+    .hud,.debug,.card,.pill,.item,.corner-legend,.corner-legend .leg-head,.corner-legend .leg-body{
       border-color: rgba(194,128,255,.24);
       background-image:
         linear-gradient(180deg, rgba(255,255,255,.018), rgba(255,255,255,.008)),
@@ -3528,6 +3501,72 @@ const isFiniteNumber = (v)=> (typeof v==="number" && Number.isFinite(v));
     })();
 
 document.body.appendChild(_skipHud);
+    // RUN TOGGLES default bottom of scroll (Gary 2026-12-04): the panel is
+    // scrolled to its bottom by default, so the cheat rows in Cycle are
+    // visible without the user scrolling down first. Called on creation,
+    // when #cheatRows visibility changes, when the cheat banner toggles,
+    // when the right-stack layout changes maxHeight, and when the panel is
+    // shown via its arrow. It does NOT re-scroll on every resize/mutation,
+    // so it never fights a deliberate manual scroll.
+    window.__riftScrollSkipHudToBottom = function(){
+      try{
+        var p = document.getElementById("skipHud");
+        if(!p) return;
+        p.scrollTop = p.scrollHeight;
+      }catch(_){}
+    };
+    try{ window.__riftScrollSkipHudToBottom(); }catch(_){}
+    // RUN TOGGLES hide/show tab (Gary 2026-12-04): the same hover-hide arrow
+    // as the HUD tab (#hudTab), mirrored to the RIGHT edge. Hover slides the
+    // panel out; tap toggles it. The tab is a separate fixed button (NOT a
+    // child of #skipHud, which scrolls) placed immediately BEFORE #skipHud in
+    // the DOM so the hover sibling selector (#toggleTab:hover ~ #skipHud)
+    // works. Its bottom is flush with the panel's bottom; synced in JS.
+    // #cheatRows hiding in Infinite Heat is untouched (fails closed).
+    var _toggleTab = document.getElementById("toggleTab");
+    if(!_toggleTab){
+      _toggleTab = document.createElement("button");
+      _toggleTab.id = "toggleTab";
+      _toggleTab.setAttribute("aria-label", "Hide Run Toggles");
+      _toggleTab.title = "Hide Run Toggles";
+      _toggleTab.innerHTML = '<span class="toggle-arrow">◀</span>';
+      document.body.insertBefore(_toggleTab, _skipHud);
+      (function initToggleTab(){
+        var tab = _toggleTab, panel = _skipHud;
+        function isShown(){
+          try{ return panel.style.display !== 'none' && getComputedStyle(panel).display !== 'none'; }catch(_){ return panel.style.display !== 'none'; }
+        }
+        function syncTabTop(){
+          try{
+            var r = panel.getBoundingClientRect();
+            if(r && r.height > 1) tab.style.top = Math.max(0, Math.round(r.bottom) - 64) + 'px';
+          }catch(_){}
+        }
+        function syncTab(){
+          var shown = false;
+          try{ shown = isShown(); }catch(_){ shown = panel.style.display !== 'none'; }
+          // Hide in the menu/death screen (same reason as the roster tab).
+          try{ var ov=document.getElementById('overlay'); if(ov && getComputedStyle(ov).display!=='none') shown=false; }catch(_){}
+          tab.style.display = shown ? 'flex' : 'none';
+          if(shown){
+            syncTabTop();
+            if(panel.classList.contains('toggle-hidden')){ tab.classList.remove('toggle-open'); }
+            else { tab.classList.add('toggle-open'); }
+          }
+        }
+        function openPanel(){ panel.classList.remove('toggle-hidden'); tab.classList.add('toggle-open'); tab.classList.remove('toggle-hover-off'); tab.setAttribute('aria-label','Hide Run Toggles'); tab.title='Hide Run Toggles'; try{ window.__riftScrollSkipHudToBottom && window.__riftScrollSkipHudToBottom(); }catch(_){} }
+        function closePanel(){ panel.classList.add('toggle-hidden'); tab.classList.remove('toggle-open'); tab.classList.add('toggle-hover-off'); tab.setAttribute('aria-label','Show Run Toggles'); tab.title='Show Run Toggles'; }
+        tab.addEventListener('mouseleave', function(){ tab.classList.remove('toggle-hover-off'); });
+        tab.addEventListener('click', function(e){ e.stopPropagation(); if(panel.classList.contains('toggle-hidden')) openPanel(); else closePanel(); });
+        if(window.MutationObserver){
+          var mo = new MutationObserver(syncTab);
+          mo.observe(panel, {attributes:true, attributeFilter:['style','class']});
+        }
+        window.addEventListener('resize', syncTab, {passive:true});
+        try{ setInterval(function(){ try{ syncTab(); }catch(_){} }, 1000); }catch(_){}
+        syncTab();
+      })();
+    }
     try{ positionCornerAudioBtn(); }catch(e){}  }
   // CHEATS stay in RUN TOGGLES (Gary 2026-12-04: the separate CHEATS panel
   // sat in the middle of the screen at itch size and made the game
@@ -3554,6 +3593,7 @@ document.body.appendChild(_skipHud);
       const __rows = document.getElementById("cheatRows");
       if(!__rows) return;
       __rows.style.display = __riftCheatsHiddenInMode() ? "none" : "flex";
+      try{ window.__riftScrollSkipHudToBottom && window.__riftScrollSkipHudToBottom(); }catch(_){}
     }catch(_e){}
   }
   try{
@@ -8053,7 +8093,6 @@ function resetWaveLedger(w){
     // Grab nodes
     const root = document.getElementById("enemyLegend");
     const head = document.getElementById("enemyLegendHead");
-    const peek = document.getElementById("enemyLegendPeek");
     const body = document.getElementById("enemyLegendBody");
     const chev = document.getElementById("enemyLegendChevron");
     const sub  = document.getElementById("enemyLegendSub");
@@ -8072,12 +8111,12 @@ function resetWaveLedger(w){
     const prevSuperToggle = document.getElementById("enemyLegendPreviewSuperToggle");
     const prevHint = document.getElementById("enemyLegendPreviewHint");
 
-    if(!root || !head || !peek || !body || !chev || !sub || !modeSel || !waveSel || !sortSel || !searchEl || !clearSearchBtn || !scopeRunBtn || !scopeAllBtn || !scopePrestBtn || !prestigeSel || !list || !prev || !prevMeta || !prevSuperToggle || !prevHint){
+    if(!root || !head || !body || !chev || !sub || !modeSel || !waveSel || !sortSel || !searchEl || !clearSearchBtn || !scopeRunBtn || !scopeAllBtn || !scopePrestBtn || !prestigeSel || !list || !prev || !prevMeta || !prevSuperToggle || !prevHint){
       LEG._inited = false;
       return false;
     }
 
-    LEG.root = root; LEG.head=head; LEG.peek=peek; LEG.body=body; LEG.chev=chev; LEG.sub=sub;
+    LEG.root = root; LEG.head=head; LEG.body=body; LEG.chev=chev; LEG.sub=sub;
     LEG.modeSel = modeSel; LEG.waveSelEl = waveSel; LEG.sortSel = sortSel; LEG.searchEl = searchEl; LEG.clearSearchBtn = clearSearchBtn;
     LEG.scopeRunBtn=scopeRunBtn; LEG.scopeAllBtn=scopeAllBtn; LEG.scopePrestBtn=scopePrestBtn; LEG.prestigeSel=prestigeSel;
     LEG.list=list;
@@ -8161,7 +8200,7 @@ function resetWaveLedger(w){
     }
 
 
-    LEG.state = "peek"; // collapsed | peek | open
+    LEG.state = "open"; // collapsed | open (peek removed 2026-12-04, Gary: pointless)
     LEG.scope = LEG.scope || "run";
     LEG.prestige = (LEG.prestige==null)?0:LEG.prestige;
     LEG.forceSuper = !!LEG.forceSuper;
@@ -8276,29 +8315,25 @@ function resetWaveLedger(w){
     // apply initial visibility
     setScope(LEG.scope||"run");
 
-    // Apply legend state (collapsed/peek/open)
+    // Apply legend state (collapsed/open — peek removed 2026-12-04, Gary: pointless)
     function applyLegendState(){
       const st = LEG.state || "collapsed";
       const isOpen = (st==="open");
-      const isPeek = (st==="peek");
       LEG.open = isOpen;
 
       // AAAA layout: prevent overlap by constraining height + enabling internal scroll when open
       try{
         LEG.root && LEG.root.classList.toggle("is-open", isOpen);
-        LEG.root && LEG.root.classList.toggle("is-peek", isPeek);
         LEG.root && LEG.root.classList.toggle("is-collapsed", (st==="collapsed"));
       }catch(_e){}
       const isCollapsed = (st==="collapsed");
       // Modes:
       // - open: full controls + list + preview, scroll inside
-      // - peek: compact list preview (uses LEG.peek)
       // - collapsed: mini preview-only (uses LEG.body, hides controls/list)
       LEG.root && LEG.root.classList.toggle("is-mini", isCollapsed);
       LEG.body.style.display = (isOpen || isCollapsed) ? "block" : "none";
-      LEG.peek.style.display = (isPeek) ? "block" : "none";
-      LEG.chev.textContent = (st==="open") ? "▴" : (st==="collapsed" ? "▸" : "▾");
-      LEG.head.title = (st==="open") ? "Collapse Enemy Legend" : (st==="collapsed" ? "Peek Enemy Legend" : "Expand Enemy Legend");
+      LEG.chev.textContent = (st==="open") ? "▴" : "▸";
+      LEG.head.title = (st==="open") ? "Collapse Enemy Legend" : "Expand Enemy Legend";
       try{ positionEnemyLegend && positionEnemyLegend(); }catch(_e){}
       try{ updateLegend && updateLegend(); }catch(_e){}
       // Overlay authority: register legend presence on UI stack (non-blocking dock panel)
@@ -8312,10 +8347,10 @@ function resetWaveLedger(w){
 
     }
 
-    // Cycle state on header click: collapsed → peek → open → collapsed
+    // Cycle state on header click: collapsed → open → collapsed (peek removed 2026-12-04)
     LEG.head.addEventListener("click", IVW("head.click", ()=>{
-      const st = LEG.state || "peek";
-      LEG.state = (st==="collapsed") ? "peek" : (st==="peek" ? "open" : "collapsed");
+      const st = LEG.state || "open";
+      LEG.state = (st==="collapsed") ? "open" : "collapsed";
       applyLegendState();
     try{ positionEnemyLegend && positionEnemyLegend(); }catch(_e){}
     }));
@@ -8357,14 +8392,14 @@ function resetWaveLedger(w){
     // Keyboard shortcuts: / focuses search, [ and ] change wave (when legend is open/peek)
     document.addEventListener("keydown", IVW("kbd", (ev)=>{
       try{
-        if(ev.key==="/" && (LEG.state==="open" || LEG.state==="peek")){
+        if(ev.key==="/" && (LEG.state==="open")){
           ev.preventDefault();
           LEG.state="open";
           applyLegendState();
           LEG.searchEl.focus();
           return;
         }
-        if((ev.key==="[" || ev.key==="]") && (LEG.state==="open" || LEG.state==="peek")){
+        if((ev.key==="[" || ev.key==="]") && (LEG.state==="open")){
           const dir = (ev.key==="]") ? 1 : -1;
           const cur = parseInt(LEG.waveSelEl.value||"1",10)||1;
           const nxt = Math.max(1, Math.min(100, cur + dir));
@@ -8378,9 +8413,9 @@ function resetWaveLedger(w){
     }));
 
     // Default: visible container, body closed
-    LEG.root.style.display = "block";
+    LEG.root.style.display = ""; // flex (is-open/is-mini) controls display now — the inline "block" overrode display:flex, so the body grew to full content height and was clipped instead of scrolling. (Gary 2026-12-04: roster partially scrollable.)
     LEG.root.setAttribute("aria-hidden","false");
-    LEG.state = LEG.state || "peek";
+    LEG.state = LEG.state || "open";
     applyLegendState();
 
 
@@ -8747,44 +8782,7 @@ function buildWaveOptions(){
     LEG.list.innerHTML = "";
     LEG.list.appendChild(frag);
 
-    // Peek view: visual chips of alive enemies (or top spawned)
-    try{
-      if(LEG.peek){
-        if((LEG.state||"peek")==="peek"){
-          const fragP = document.createDocumentFragment();
-          const row = document.createElement("div");
-          row.className = "wr-peek-row";
-          const chipKeys = liveKeys.length ? liveKeys.slice(0,6) : keys.filter(k=>(spawnMap[k]|0)>0).slice(0,6);
-          if(!chipKeys.length){
-            row.innerHTML = `<span class="wr-empty">Wave ${w} — empty roster</span>`;
-          }else{
-            for(const k of chipKeys){
-              const kindVal = parseInt(k,10)|0;
-              const chip = document.createElement("div");
-              chip.className = "wr-peek-chip";
-              const n = (aliveMap[k]|0) || (spawnMap[k]|0);
-              const label = (aliveMap[k]|0) ? `${n}` : `×${n}`;
-              chip.innerHTML = `<span class="wr-icon">${enemyIconSVG(kindVal,14)}</span><span>${displayNameForKind(kindVal)} ${label}</span>`;
-              chip.title = displayNameForKind(kindVal);
-              chip.addEventListener("click", (ev)=>{
-                try{ ev.stopPropagation(); }catch(_e){}
-                try{ selectPreview(kindVal); }catch(_e){}
-                LEG.state = "open";
-                try{ applyLegendState && applyLegendState(); }catch(_e){}
-                LEG.expandedKind = kindVal;
-                try{ updateLegend && updateLegend(); }catch(_e){}
-              });
-              row.appendChild(chip);
-            }
-          }
-          fragP.appendChild(row);
-          LEG.peek.innerHTML = "";
-          LEG.peek.appendChild(fragP);
-        }else{
-          LEG.peek.innerHTML = "";
-        }
-      }
-    }catch(_e){}
+
 
     // Amber accent on legend root (charter)
     try{ if(LEG.root) LEG.root.setAttribute("data-amber","1"); }catch(_e){}
@@ -8817,8 +8815,11 @@ function buildWaveOptions(){
     // make sure panel is open when selecting via click
     if(!LEG.open){
       LEG.open = true;
+      LEG.state = "open";
       LEG.body.style.display = "block";
       if(LEG.chev) LEG.chev.textContent = "▴";
+      try{ LEG.root && LEG.root.classList.add("is-open"); LEG.root && LEG.root.classList.remove("is-collapsed"); LEG.root && LEG.root.classList.remove("is-mini"); }catch(_e){}
+      // Height re-pin follows within 1s via positionEnemyLegend's safety net.
     }
   }
 
@@ -15353,6 +15354,7 @@ function ach_toast(id){
     try{
       const ban = document.getElementById("cheatLbBanner");
       if(ban) ban.style.display = (LB.cancelled || CHEAT.active) ? "block" : "none";
+      try{ window.__riftScrollSkipHudToBottom && window.__riftScrollSkipHudToBottom(); }catch(_){}
     }catch(_e){}
   }
 
@@ -18649,6 +18651,58 @@ midiFile && midiFile.addEventListener("change", WRAP("iap.midiFile.change", ()=>
 </script>
 
   <!-- Enemy Legend (discovered + per-wave spawn counts + docked top-right counters) -->
+<button id="rosterTab" aria-label="Hide Wave Roster" title="Hide Wave Roster"><span class="roster-arrow">◀</span></button>
+<script>
+/* WAVE ROSTER hide/show tab (Gary 2026-12-04): the same hover-hide arrow as
+   the HUD tab (#hudTab), mirrored to the RIGHT edge. Hover slides the roster
+   out; tap toggles it. The tab sits 48px below the roster's top so it never
+   covers the roster header's chevron; its top is synced in JS. The roster's
+   top/bottom/height/maxHeight are still owned SOLELY by positionEnemyLegend —
+   this only adds/removes the .roster-hidden class (transform only). */
+(function(){
+  function initRosterTab(){
+    var tab = document.getElementById('rosterTab');
+    var panel = document.getElementById('enemyLegend');
+    if(!tab || !panel) return;
+    function isShown(){
+      try{ return panel.style.display !== 'none' && getComputedStyle(panel).display !== 'none'; }catch(_){ return panel.style.display !== 'none'; }
+    }
+    function syncTabTop(){
+      try{
+        var r = panel.getBoundingClientRect();
+        if(r && r.height > 1) tab.style.top = Math.max(0, Math.round(r.top) + 48) + 'px';
+      }catch(_){}
+    }
+    function syncTab(){
+      var shown = false;
+      try{ shown = isShown(); }catch(_){ shown = panel.style.display !== 'none'; }
+      // Hide in the menu/death screen: the menu overlay (#overlay) covers the
+      // roster there, so a floating tab would be a handle to a panel Gary
+      // can't see. The HUD tab hides in the menu the same way (its panel hides).
+      try{ var ov=document.getElementById('overlay'); if(ov && getComputedStyle(ov).display!=='none') shown=false; }catch(_){}
+      tab.style.display = shown ? 'flex' : 'none';
+      if(shown){
+        syncTabTop();
+        if(panel.classList.contains('roster-hidden')){ tab.classList.remove('roster-open'); }
+        else { tab.classList.add('roster-open'); }
+      }
+    }
+    function openPanel(){ panel.classList.remove('roster-hidden'); tab.classList.add('roster-open'); tab.classList.remove('roster-hover-off'); tab.setAttribute('aria-label','Hide Wave Roster'); tab.title='Hide Wave Roster'; }
+    function closePanel(){ panel.classList.add('roster-hidden'); tab.classList.remove('roster-open'); tab.classList.add('roster-hover-off'); tab.setAttribute('aria-label','Show Wave Roster'); tab.title='Show Wave Roster'; }
+    tab.addEventListener('mouseleave', function(){ tab.classList.remove('roster-hover-off'); });
+    tab.addEventListener('click', function(e){ e.stopPropagation(); if(panel.classList.contains('roster-hidden')) openPanel(); else closePanel(); });
+    if(window.MutationObserver){
+      var mo = new MutationObserver(syncTab);
+      mo.observe(panel, {attributes:true, attributeFilter:['style','class']});
+    }
+    window.addEventListener('resize', syncTab, {passive:true});
+    try{ setInterval(function(){ try{ syncTab(); }catch(_){} }, 1000); }catch(_){}
+    syncTab();
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initRosterTab, {once:true});
+  else initRosterTab();
+})();
+</script>
   <div id="enemyLegend" class="corner-legend" aria-hidden="true" style="top: 180px; display:none;">
     <div id="enemyLegendHead" class="leg-head" title="Toggle Wave Roster">
       <div style="display:flex;flex-direction:column;gap:1px">
@@ -18664,7 +18718,6 @@ midiFile && midiFile.addEventListener("change", WRAP("iap.midiFile.change", ()=>
       <div class="legend-mini-pill"><span class="lab">Geo Droids</span><span id="legendMiniGeo" class="val">0/0</span></div>
       <div class="legend-mini-pill"><span class="lab">QIE</span><span id="legendMiniQie" class="val">Balanced • 0.50</span></div>
     </div>
-    <div id="enemyLegendPeek" class="leg-peek"></div>
     <div id="enemyLegendBody" class="leg-body">
       <div class="leg-controls">
         <div class="leg-sub" style="margin-bottom:6px;opacity:.92">Wave composition</div>
@@ -21115,7 +21168,6 @@ document.addEventListener("DOMContentLoaded", function(){
     root.__darpaLegendFinal = true;
 
     replaceNode('enemyLegendList', function(n){ LEG.list = n; });
-    replaceNode('enemyLegendPeek', function(n){ LEG.peek = n; });
 
     const search = replaceNode('enemyLegendSearch', function(n){ LEG.searchEl = n; }) || byId('enemyLegendSearch');
     if(search && !search.__darpaBound){
@@ -21144,7 +21196,7 @@ document.addEventListener("DOMContentLoaded", function(){
       document.__darpaLegendKeyBound = true;
       document.addEventListener('keydown', safeWrap('legend.kbd.final', function(ev){
         const LEG = globalThis.LEG || {};
-        if(ev.key==='/' && (LEG.state==='open' || LEG.state==='peek')){
+        if(ev.key==='/' && (LEG.state==='open')){
           ev.preventDefault();
           const s=byId('enemyLegendSearch');
           try{s && s.focus();}catch(_e){}
@@ -23797,7 +23849,7 @@ document.addEventListener("DOMContentLoaded", function(){
 
 
     /* hotfix21: dark glass restored, purple glow pushed outward from the border */
-    .hud,.debug,.card,.pill,.item,.corner-legend,.corner-legend .leg-head,.corner-legend .leg-body,.corner-legend .leg-peek,
+    .hud,.debug,.card,.pill,.item,.corner-legend,.corner-legend .leg-head,.corner-legend .leg-body,
     #audioPluginOverlay .card,#pauseOverlay .card,#shopOverlay .card,#victoryOverlay .card{
       box-shadow:
         inset 0 0 0 1px rgba(255,255,255,.025),
@@ -23807,7 +23859,7 @@ document.addEventListener("DOMContentLoaded", function(){
         0 0 34px rgba(120,56,210,.10),
         0 10px 28px rgba(0,0,0,.34);
     }
-    .hud,.debug,.card,.pill,.item,.corner-legend,.corner-legend .leg-head,.corner-legend .leg-body,.corner-legend .leg-peek{
+    .hud,.debug,.card,.pill,.item,.corner-legend,.corner-legend .leg-head,.corner-legend .leg-body{
       border-color: rgba(194,128,255,.24);
       background-image:
         linear-gradient(180deg, rgba(255,255,255,.018), rgba(255,255,255,.008)),
@@ -24357,6 +24409,53 @@ body #overlay > .card > *{
   box-shadow:0 8px 24px rgba(0,0,0,.35);
 }
 #hudTab .hud-arrow{
+  display:inline-block;font-size:18px;font-weight:900;line-height:1;
+  transition:transform .28s ease;
+}
+/* WAVE ROSTER + RUN TOGGLES hide/show (Gary 2026-12-04): the same hover-hide
+   arrow as the HUD tab (#hudTab), mirrored to the RIGHT edge — both panels
+   are right-docked. Each panel slides off-canvas to the right; only a slim
+   tab (28x64px) stays visible at the right edge. Hover (desktop/mouse)
+   slides it out; tap toggles it (touch). The arrow points LEFT (◀) when the
+   panel is hidden (the panel is to the left) and flips to ▶ when open — the
+   mirror of the HUD's ▶/◀. The roster tab sits 48px below the roster's top
+   so it never covers the roster header's chevron; its exact top is synced
+   in JS. The toggle tab's bottom is flush with the toggle panel's bottom;
+   synced in JS. Tabs sit above their panels (z-index 100091 > roster
+   100090 / #skipHud 100050) so the 14px overlap strip stays clickable. */
+.corner-legend{
+  transform:translateX(0);
+  transition:transform .28s ease;
+}
+.corner-legend.roster-hidden{
+  transform:translateX(calc(100% + 16px));
+}
+#skipHud{
+  transform:translateX(0);
+  transition:transform .28s ease;
+}
+#skipHud.toggle-hidden{
+  transform:translateX(calc(100% + 16px));
+}
+@media (hover:hover) and (pointer:fine){
+  #rosterTab:not(.roster-hover-off):hover ~ .corner-legend,.corner-legend:hover{transform:translateX(0);}
+  #rosterTab:not(.roster-hover-off):hover .roster-arrow{transform:rotate(180deg);}
+  #toggleTab:not(.toggle-hover-off):hover ~ #skipHud,#skipHud:hover{transform:translateX(0);}
+  #toggleTab:not(.toggle-hover-off):hover .toggle-arrow{transform:rotate(180deg);}
+}
+#rosterTab.roster-open .roster-arrow{transform:rotate(180deg);}
+#toggleTab.toggle-open .toggle-arrow{transform:rotate(180deg);}
+#rosterTab,#toggleTab{
+  position:fixed;right:0;z-index:100091;
+  width:28px;height:64px;
+  display:none;align-items:center;justify-content:center;
+  background:linear-gradient(180deg,rgba(15,15,24,.88),rgba(10,10,18,.82));
+  border:1px solid rgba(255,255,255,.16);border-right:none;
+  border-radius:12px 0 0 12px;
+  color:#ffd36b;cursor:pointer;padding:0;
+  box-shadow:0 8px 24px rgba(0,0,0,.35);
+}
+#rosterTab .roster-arrow,#toggleTab .toggle-arrow{
   display:inline-block;font-size:18px;font-weight:900;line-height:1;
   transition:transform .28s ease;
 }
@@ -26878,8 +26977,10 @@ body[data-ui-compact="1"] #cycleVictoryOverlay .footer .right > *{
         }catch(_e){}
         // never let the panel push above the legend zone
         const maxH = Math.max(120, vh - 14 - (btn? (bh+12):0) - 200);
+        var __oldMaxH = panel.style.maxHeight;
         panel.style.maxHeight = maxH + 'px';
         panel.style.overflowY = 'auto';
+        if(panel.style.maxHeight !== __oldMaxH){ try{ window.__riftScrollSkipHudToBottom && window.__riftScrollSkipHudToBottom(); }catch(_){} }
       }
       const mg = byId('milestoneGatePanel');
       const intent = byId('intentPanel');
