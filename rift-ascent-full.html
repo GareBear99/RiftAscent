@@ -1238,7 +1238,7 @@ border-radius:10px;padding:10px 12px;backdrop-filter: blur(6px);">
 </div>
 
 
-<button id="hudTab" aria-label="Show HUD" title="Show HUD"><span class="hud-arrow">\u25b6</span></button>
+<button id="hudTab" aria-label="Show HUD" title="Show HUD"><span class="hud-arrow">▶</span></button>
 <script>
 /* HUD hide/show wiring (menu refinement 2026-12-03, Gary). */
 (function(){
@@ -3451,25 +3451,6 @@ const isFiniteNumber = (v)=> (typeof v==="number" && Number.isFinite(v));
         </div>
 
 
-        <div class="iosToggleRow" style="justify-content:flex-end">
-          <button id="fastForwardWaveBtn" class="iosActionBtn" title="Spawn all remaining enemies for this wave instantly">Fast Forward Wave <span class="iosActionKey">[F]</span></button>
-        </div>
-
-        <div style="margin-top:4px;padding-top:8px;border-top:1px solid rgba(255,255,255,.10)">
-          <div class="iosToggleRow">
-            <div class="iosToggleLabel"><span>Unlock Cheats</span><span class="iosToggleKey" id="cheatLockHint">1000 ACH</span></div>
-            <div class="iosSwitchWrap">
-              <input id="cheatUnlockToggle" type="checkbox" disabled title="Cheat dev bypass is OFF in release builds (set RIFT_CHEAT_DEV_BYPASS=true before load to re-enable for dev)" />
-              <span class="iosSwitch" aria-hidden="true"></span>
-            </div>
-          </div>
-          <div class="iosToggleRow" style="justify-content:flex-end;margin-top:6px">
-            <button id="cheatWave99Btn" class="iosActionBtn" disabled title="Prestige Cycle only. Jumps to Wave 99. Cancels leaderboard submissions until death.">Jump to Wave 99</button>
-          </div>
-          <div id="cheatLbBanner" style="display:none;margin-top:6px;font-size:10px;line-height:1.35;opacity:.9;color:#ffb4b4;letter-spacing:.02em">
-            CHEAT ACTIVE • LB cancelled • no prestige gains until death
-          </div>
-        </div>
         </div>
 `;
     
@@ -3529,6 +3510,78 @@ const isFiniteNumber = (v)=> (typeof v==="number" && Number.isFinite(v));
 
 document.body.appendChild(_skipHud);
     try{ positionCornerAudioBtn(); }catch(e){}  }
+  // CHEATS live in their own panel, away from the run toggles (bugfix 2026-12-04:
+  // Gary: cheats should not be in the RUN TOGGLES panel). Same look/width as
+  // #skipHud, placed to its LEFT so it never overlaps the WAVE ROSTER above or
+  // the toggles beside it. Element IDs are unchanged, so all cheat wiring
+  // (Fast Forward, Unlock Cheats, Jump to Wave 99, the LB banner, and the pause
+  // menu's proxy clicks) keeps working. Fast Forward Wave is NOT cheat-gated
+  // (it only needs a live wave), so the panel stays visible; the gated cheats
+  // inside it stay locked until all achievements are earned, as before.
+  let _cheatHud = document.getElementById("cheatHud");
+  if(!_cheatHud){
+    _cheatHud = document.createElement("div");
+    _cheatHud.id = "cheatHud";
+    _cheatHud.style.position = "fixed";
+    _cheatHud.style.right = "calc(14px + var(--riftRightPanelW, 240px) + 10px)";
+    _cheatHud.style.bottom = "86px";
+    _cheatHud.style.zIndex = "100050";
+    _cheatHud.style.pointerEvents = "auto";
+    _cheatHud.style.padding = "8px 10px";
+    _cheatHud.style.borderRadius = "12px";
+    _cheatHud.style.border = "1px solid rgba(255,255,255,.14)";
+    _cheatHud.style.background = "linear-gradient(180deg,rgba(15,15,24,.78),rgba(10,10,18,.72))";
+    _cheatHud.style.backdropFilter = "blur(10px)";
+    _cheatHud.style.boxShadow = "0 16px 40px rgba(0,0,0,.35)";
+    _cheatHud.style.fontSize = "12px";
+    _cheatHud.style.color = "rgba(236,236,255,.92)";
+    _cheatHud.style.width = "var(--riftRightPanelW, 240px)";
+    _cheatHud.style.minWidth = "var(--riftRightPanelW, 240px)";
+    _cheatHud.style.maxWidth = "calc(100vw - 28px)";
+    _cheatHud.style.boxSizing = "border-box";
+    // Hidden on the main menu (it would sit on top of the centered menu buttons
+    // and block them); shown only during gameplay, following the main HUD.
+    _cheatHud.style.display = "none";
+    _cheatHud.innerHTML = `
+      <div style="display:flex;flex-direction:column;gap:10px;width:100%;min-width:0">
+        <div class="iosToggleRow" style="justify-content:flex-end">
+          <button id="fastForwardWaveBtn" class="iosActionBtn" title="Spawn all remaining enemies for this wave instantly">Fast Forward Wave <span class="iosActionKey">[F]</span></button>
+        </div>
+        <div style="margin-top:4px;padding-top:8px;border-top:1px solid rgba(255,255,255,.10)">
+          <div class="iosToggleRow">
+            <div class="iosToggleLabel"><span>Unlock Cheats</span><span class="iosToggleKey" id="cheatLockHint">1000 ACH</span></div>
+            <div class="iosSwitchWrap">
+              <input id="cheatUnlockToggle" type="checkbox" disabled title="Cheat dev bypass is OFF in release builds (set RIFT_CHEAT_DEV_BYPASS=true before load to re-enable for dev)" />
+              <span class="iosSwitch" aria-hidden="true"></span>
+            </div>
+          </div>
+          <div class="iosToggleRow" style="justify-content:flex-end;margin-top:6px">
+            <button id="cheatWave99Btn" class="iosActionBtn" disabled title="Prestige Cycle only. Jumps to Wave 99. Cancels leaderboard submissions until death.">Jump to Wave 99</button>
+          </div>
+          <div id="cheatLbBanner" style="display:none;margin-top:6px;font-size:10px;line-height:1.35;opacity:.9;color:#ffb4b4;letter-spacing:.02em">
+            CHEAT ACTIVE • LB cancelled • no prestige gains until death
+          </div>
+        </div>
+      </div>
+`;
+    document.body.appendChild(_cheatHud);
+    // Follow the main HUD: visible during gameplay, hidden on the menu.
+    // (Same rule as the HUD tab: the HUD is display:block in PLAY, none on menu.)
+    try{
+      const __hud = document.getElementById("hud");
+      const __syncCheatHud = ()=>{
+        try{
+          const shown = __hud && __hud.style.display !== "none" && getComputedStyle(__hud).display !== "none";
+          _cheatHud.style.display = shown ? "block" : "none";
+        }catch(_e){}
+      };
+      __syncCheatHud();
+      if(__hud && window.MutationObserver){
+        const __mo = new MutationObserver(__syncCheatHud);
+        __mo.observe(__hud, {attributes:true, attributeFilter:["style"]});
+      }
+    }catch(_e){}
+  }
   const skipHudToggle = document.getElementById("skipHudToggle");
   const autoMoveHudToggle = document.getElementById("autoMoveHudToggle");
   const autoShootHudToggle = document.getElementById("autoShootHudToggle");
@@ -8036,12 +8089,29 @@ function resetWaveLedger(w){
           bottom = Math.max(12, Math.round((vh - r.top) + gap));
         }
 
-        // Never allow legend to invert / collapse below usable height
-        const minH = 180;
-        const maxTop = Math.max(12, vh - bottom - minH);
-        if(top > maxTop) top = maxTop;
-
-        const h = Math.max(minH, vh - top - bottom);
+        // Cap at the space actually available above #skipHud so the roster can
+        // never grow into the toggles panel (short viewports: the itch embed is
+        // 639x382). Do not force a minimum height or clamp the top upward to
+        // make room for one: on a short viewport there is not 180px of space
+        // above #skipHud, so forcing it only moves the overlap higher. The
+        // legend stays anchored below the corner HUD and shrinks; its body
+        // scrolls internally. (Bugfix 2026-12-04.)
+        let h = Math.max(0, vh - top - bottom);
+        // Rect-based safety cap: the corner-HUD-derived `top` above can be stale
+        // (#cornerHud is hidden in some states, so `top` falls back to 24 while
+        // the roster is actually sitting at its earlier top). Cap the height by
+        // the roster's ACTUAL current top and #skipHud's ACTUAL current top, so
+        // the roster can never grow into the toggles panel whatever `top` says.
+        // (Bugfix 2026-12-04.)
+        try{
+          const __lr = root.getBoundingClientRect();
+          const __sr = botHud ? botHud.getBoundingClientRect() : null;
+          if(__lr && __sr && __sr.height > 0 && __lr.height > 0){
+            const __z = parseFloat(window.getComputedStyle(root).zoom) || 1;
+            const __availCss = (__sr.top - __lr.top - gap) / __z;
+            if(__availCss < h) h = Math.max(0, __availCss);
+          }
+        }catch(_e){}
 
         // Keep CSS variables in sync (used by mini layout too)
         root.style.setProperty("--legendTop", top + "px");
@@ -8127,6 +8197,36 @@ function resetWaveLedger(w){
     place();
     window.addEventListener("resize", IVW("resize", place));
     window.addEventListener("resize", IVW("resize.position", ()=>{ try{ positionEnemyLegend && positionEnemyLegend(); }catch(_e){} }));
+
+    // Re-position the legend when the bottom toggles panel (#skipHud) appears
+    // or changes size, so the roster can never grow into it. (Bugfix 2026-12-04:
+    // the legend was only re-positioned on window resize / legend state change,
+    // so it kept a stale position from before #skipHud was laid out and the
+    // WAVE ROSTER overlapped the RUN TOGGLES on the 639x382 itch embed.)
+    try{
+      if(window.ResizeObserver){
+        const __legendRO = new ResizeObserver(()=>{ try{ positionEnemyLegend(); }catch(_e){} });
+        const __watchSkipHud = ()=>{
+          try{
+            const sk = document.getElementById("skipHud");
+            if(sk) __legendRO.observe(sk);
+          }catch(_e){}
+        };
+        __watchSkipHud();
+        if(!document.getElementById("skipHud") && window.MutationObserver){
+          const __mo = new MutationObserver(()=>{
+            try{
+              if(document.getElementById("skipHud")){ __watchSkipHud(); __mo.disconnect(); }
+            }catch(_e){}
+          });
+          __mo.observe(document.body, {childList:true, subtree:true});
+        }
+        // Safety net: #skipHud can MOVE (its top changes) without changing size,
+        // which a ResizeObserver cannot see. Re-run the positioning once a second
+        // with current geometry so the roster can never sit on the toggles panel.
+        try{ setInterval(()=>{ try{ positionEnemyLegend(); }catch(_e){} }, 1000); }catch(_e){}
+      }
+    }catch(_e){}
 
 
 
@@ -20801,7 +20901,9 @@ document.addEventListener("DOMContentLoaded", function(){
       const hud = document.getElementById('cornerHud');
       const controls = body && body.querySelector ? body.querySelector('.leg-controls') : null;
       if(root){
-        root.style.maxHeight = 'calc(100vh - 24px)';
+        // Do NOT reset maxHeight here: positionEnemyLegend owns it, capped at the
+        // space actually available above #skipHud. Resetting it to full viewport
+        // height let the roster grow into the toggles panel. (Bugfix 2026-12-04.)
         root.style.overflow = 'hidden';
         root.style.willChange = 'transform';
       }
@@ -26674,6 +26776,7 @@ body[data-ui-compact="1"] #cycleVictoryOverlay .footer .right > *{
 /* LEGEND CHARTER: the right column is three sovereign panels, visually distinct */
 #skipHud{ border:1px solid rgba(142,162,255,.38) !important; border-radius:14px !important; background:rgba(8,10,20,.86) !important; box-shadow:0 10px 34px rgba(0,0,0,.5) !important; padding:10px !important; }
 #skipHud::before{ content:'RUN TOGGLES'; display:block; font:800 10px/1 system-ui,sans-serif; letter-spacing:.14em; color:rgba(200,212,255,.85); margin:2px 2px 8px; }
+#cheatHud::before{ content:'CHEATS'; display:block; font:800 10px/1 system-ui,sans-serif; letter-spacing:.14em; color:rgba(255,180,180,.9); margin:2px 2px 8px; }
 #enemyLegend{ border:1px solid rgba(255,196,110,.30) !important; }
 #milestoneGatePanel{ position:fixed; left:12px; z-index:215 !important; }
 /* Docs + audio overlays are modal dialogs opened OVER the menu (scaling fix
