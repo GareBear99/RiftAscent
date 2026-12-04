@@ -1281,6 +1281,36 @@ border-radius:10px;padding:10px 12px;backdrop-filter: blur(6px);">
 </div>
 
 
+<button id="hudTab" aria-label="Show HUD" title="Show HUD"><span class="hud-arrow">\u25b6</span></button>
+<script>
+/* HUD hide/show wiring (menu refinement 2026-12-03, Gary). */
+(function(){
+  function initHudTab(){
+    var tab = document.getElementById('hudTab');
+    var hud = document.getElementById('hud');
+    if(!tab || !hud) return;
+    function syncTab(){
+      var shown = false;
+      try{ shown = hud.style.display !== 'none' && getComputedStyle(hud).display !== 'none'; }catch(_){ shown = hud.style.display !== 'none'; }
+      tab.style.display = shown ? 'flex' : 'none';
+    }
+    function openHUD(){ hud.classList.add('hud-open'); tab.classList.add('hud-open'); tab.classList.remove('hud-hover-off'); tab.setAttribute('aria-label','Hide HUD'); tab.title='Hide HUD'; }
+    function closeHUD(){ hud.classList.remove('hud-open'); tab.classList.remove('hud-open'); tab.classList.add('hud-hover-off'); tab.setAttribute('aria-label','Show HUD'); tab.title='Show HUD'; }
+    tab.addEventListener('mouseleave', function(){ tab.classList.remove('hud-hover-off'); });
+    tab.addEventListener('click', function(e){ e.stopPropagation(); if(hud.classList.contains('hud-open')) closeHUD(); else openHUD(); });
+    document.addEventListener('click', function(e){
+      if(hud.classList.contains('hud-open') && !hud.contains(e.target) && e.target !== tab && !tab.contains(e.target)) closeHUD();
+    });
+    if(window.MutationObserver){
+      var mo = new MutationObserver(syncTab);
+      mo.observe(hud, {attributes:true, attributeFilter:['style']});
+    }
+    syncTab();
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initHudTab, {once:true});
+  else initHudTab();
+})();
+</script>
 <div class="hud" id="hud" style="display:none">
   <div class="row">
     <div class="title">GENERATOR: RIFT ASCENT</div>
@@ -3227,6 +3257,12 @@ const isFiniteNumber = (v)=> (typeof v==="number" && Number.isFinite(v));
   // PERF/FX global scalar (used by render blur) — must exist before any draw calls.
   let __blurScale = 1;
 
+  // Responsive map zoom-out (2026-12-03, Gary): view scale for the playfield.
+  // 1 = normal zoom (1280x720 and larger); <1 = zoomed out on smaller screens
+  // (min 0.5 = 2x out). Set by resize(); W()/H() and the canvas transform
+  // read it. The bootWave canvases are UI, not the game world — untouched.
+  let __viewZoom = 1;
+
 
   // ========= Utilities =========
   // clamp already defined globally
@@ -3261,7 +3297,11 @@ const isFiniteNumber = (v)=> (typeof v==="number" && Number.isFinite(v));
     canvas.height = Math.floor(innerHeight * dpr);
     canvas.style.width = innerWidth + "px";
     canvas.style.height = innerHeight + "px";
-    ctx.setTransform(dpr,0,0,dpr,0,0);
+    // Responsive map zoom-out (2026-12-03, Gary): Z=1 on 1280x720+, zoom out
+    // (min 0.5) on smaller screens so the playfield stays playable.
+    __viewZoom = clamp(Math.min(innerWidth/1280, innerHeight/720), 0.5, 1);
+    try{ globalThis.__RIFT_VIEW_ZOOM = __viewZoom; }catch(_){}
+    ctx.setTransform(dpr*__viewZoom,0,0,dpr*__viewZoom,0,0);
   }
   window.addEventListener("resize", INTENT.wrap("window.resize", resize));
   window.addEventListener("orientationchange", INTENT.wrap("window.orientationchange", resize));
@@ -4262,7 +4302,7 @@ if(fastForwardWaveBtn){
   // ========= Input =========
   const keys = new Set();
   const pressed = new Set(); // keys pressed THIS frame (edge trigger)
-  const mouse = {x: innerWidth*0.5, y: innerHeight*0.5, down:false, rdown:false};
+  const mouse = {x: innerWidth*0.5/__viewZoom, y: innerHeight*0.5/__viewZoom, down:false, rdown:false};
   // SPACE dual-mode input: tap = Overdrive, hold = Shoot
   const SPACE_HOLD_MS = 180; // hold this long to enter shooting mode
   const SPACE_TAP_MS  = 180; // tap shorter than this triggers overdrive
@@ -4655,8 +4695,8 @@ window.addEventListener('focus', INTENT.wrap('window.focus.padJoinSync', ()=>{ t
     keys.delete(k);
   }));
 
-  window.addEventListener("mousemove", INTENT.wrap("window.mousemove", e => { mouse.x = e.clientX; mouse.y = e.clientY; __noteMouse("move"); }));
-  window.addEventListener("mousedown", INTENT.wrap("window.mousedown", e => { if(e.button===0) { mouse.down=true; mouse.x = e.clientX; mouse.y = e.clientY; __noteMouse("shoot"); } if(e.button===2) mouse.rdown=true; }));
+  window.addEventListener("mousemove", INTENT.wrap("window.mousemove", e => { mouse.x = e.clientX / __viewZoom; mouse.y = e.clientY / __viewZoom; __noteMouse("move"); }));
+  window.addEventListener("mousedown", INTENT.wrap("window.mousedown", e => { if(e.button===0) { mouse.down=true; mouse.x = e.clientX / __viewZoom; mouse.y = e.clientY / __viewZoom; __noteMouse("shoot"); } if(e.button===2) mouse.rdown=true; }));
   window.addEventListener("mouseup", INTENT.wrap("window.mouseup", e => { if(e.button===0) mouse.down=false; if(e.button===2) mouse.rdown=false; }));
   window.addEventListener("contextmenu", INTENT.wrap("window.contextmenu", e => e.preventDefault()));
 
@@ -6523,8 +6563,10 @@ try{ if(seedTag) seedTag.textContent = "seed: " + seed; }catch(_e){}
   const dt = 1/60;
 
   // World
-  const W = () => innerWidth;
-  const H = () => innerHeight;
+  // World size in world units (scales with the view zoom: the playfield
+  // is larger than the screen when zoomed out, so there is room to play).
+  const W = () => innerWidth / __viewZoom;
+  const H = () => innerHeight / __viewZoom;
 
   // Entities
   let bullets = [];
@@ -6543,7 +6585,7 @@ try{ if(seedTag) seedTag.textContent = "seed: " + seed; }catch(_e){}
 
   // Player
   const player = {
-    x: innerWidth*0.5, y: innerHeight*0.65,
+    x: W()*0.5, y: H()*0.65,
     r: 14,
     hp: 100, hpMax: 100,
     speed: 230,
@@ -6579,14 +6621,14 @@ try{ if(seedTag) seedTag.textContent = "seed: " + seed; }catch(_e){}
 
   const p2 = {
     active:false, joined:false, gamepadIndex:null,
-    x: innerWidth*0.56, y: innerHeight*0.65,
+    x: W()*0.56, y: H()*0.65,
     r: 12, hp: 100, hpMax: 100, speed: 220,
     fireCooldown:0, invuln:0, dashCD:0, lives:1, tint:'rgba(107,255,184,.95)'
   };
 
   function resetP2(){
     p2.active = false; p2.joined = false; p2.gamepadIndex = null;
-    p2.x = innerWidth*0.56; p2.y = innerHeight*0.65;
+    p2.x = W()*0.56; p2.y = H()*0.65;
     p2.hp = p2.hpMax; p2.fireCooldown = 0; p2.invuln = 0; p2.dashCD = 0; p2.lives = 1;
   }
 
@@ -10412,7 +10454,7 @@ function startWave(w){
 
     bullets.length=0; enemyBullets.length=0; fx.length=0; enemies.length=0; shards.length=0; drops.length=0; drones.length=0;
     try{ resetP2(); }catch(_e){}
-    player.x = innerWidth*0.5; player.y = innerHeight*0.65;
+    player.x = W()*0.5; player.y = H()*0.65;
     player.fireCooldown = 0;
     player.od = 0; player.odActive = 0;
     player.fireballCD = 0;
@@ -14351,8 +14393,8 @@ function ach_toast(id){
     function spawnBurst(x,y,id){
       const budget = perfBudget();
       // clamp in-screen
-      x = clamp(x, 60, innerWidth-60);
-      y = clamp(y, 80, innerHeight-80);
+      x = clamp(x, 60, W()-60);
+      y = clamp(y, 80, H()-80);
 
       const col = pickColor(id);
       const dpr = fx.dpr;
@@ -23708,6 +23750,65 @@ document.addEventListener("DOMContentLoaded", function(){
 #storeOverlay > .card{
   zoom: var(--ui-scale, 1);
 }
+/* Main menu: full-screen panel (2026-12-03, Gary — correct design 17:56).
+   The overlay already blurs the whole frame; the panel now sizes to the
+   whole screen so no playfield shows around the edges and the content fits
+   without an internal scrollbar. The panel itself is NOT zoomed; its
+   contents are 15% smaller (below). Only the main menu panel changes;
+   the other modal cards keep zoom:var(--ui-scale). */
+body #overlay > .card{
+  position:fixed !important;inset:0 !important;
+  zoom:1 !important;
+  width:100vw !important;height:100vh !important;height:100dvh !important;
+  max-width:none !important;max-height:none !important;
+  min-width:0 !important;
+  margin:0 !important;
+  border:none !important;border-radius:0 !important;
+  box-sizing:border-box !important;
+  overflow-y:auto !important;overflow-x:hidden !important;
+}
+/* Main menu contents 15% smaller so they fit the full-screen panel. */
+body #overlay > .card > *{
+  zoom:0.85;
+}
+/* Menu refinement 2026-12-03 (Gary): HUD + side panels + the remaining
+   overlay cards 15% smaller (zoom:0.85, same mechanism as the menu cards).
+   Touch controls (#touchUI, .touchBtn) are NOT zoomed — they stay at iOS
+   thumb size. The game canvas is untouched. */
+.hud,.corner-hud,.corner-legend,#skipHud,#enemyLegend,#milestoneGatePanel,
+#docsOverlay .docsCard,.menuStatBtn,#iapOpenFloating,
+#achOverlay .card,#dailyOverlay .card,#audioPluginOverlay .card{
+  zoom:0.85;
+}
+/* HUD hide/show (menu refinement 2026-12-03, Gary): the HUD hides to the
+   LEFT edge by default (off-canvas); a slim tab with an arrow reveals it.
+   Hover (desktop/mouse) slides it out; tap toggles it (touch). The tab sits
+   at the top-left edge, clear of the bottom-left virtual stick. The HUD
+   keeps its 15% smaller sizing (zoom:0.85) when shown. */
+.hud{
+  transform:translateX(calc(-100% - 16px));
+  transition:transform .28s ease;
+}
+@media (hover:hover) and (pointer:fine){
+  #hudTab:not(.hud-hover-off):hover ~ .hud,.hud:hover{transform:translateX(0);}
+  #hudTab:not(.hud-hover-off):hover .hud-arrow{transform:rotate(180deg);}
+}
+.hud.hud-open{transform:translateX(0);}
+#hudTab.hud-open .hud-arrow{transform:rotate(180deg);}
+#hudTab{
+  position:fixed;left:0;top:12px;z-index:30;
+  width:28px;height:64px;
+  display:none;align-items:center;justify-content:center;
+  background:linear-gradient(180deg,rgba(15,15,24,.88),rgba(10,10,18,.82));
+  border:1px solid rgba(255,255,255,.16);border-left:none;
+  border-radius:0 12px 12px 0;
+  color:#ffd36b;cursor:pointer;padding:0;
+  box-shadow:0 8px 24px rgba(0,0,0,.35);
+}
+#hudTab .hud-arrow{
+  display:inline-block;font-size:18px;font-weight:900;line-height:1;
+  transition:transform .28s ease;
+}
 #overlay .card{
   border-radius: 20px !important;
 }
@@ -23845,7 +23946,10 @@ body[data-ui-compact="1"] #cycleVictoryOverlay .footer .right > *{
   const wrap = (label, fn) => (W.INTENT && typeof W.INTENT.wrap === 'function') ? W.INTENT.wrap(label, fn) : fn;
   function applyUIScreenFit(){
     const vh = W.innerHeight * 0.01;
-    const scale = Math.max(0.82, Math.min(1.18, W.innerHeight / 900));
+    /* Menu refinement 2026-12-03 (Gary): menus 15% smaller — the height-fit
+       scale is multiplied by 0.85 so every menu card renders at 85% of its
+       height-fitted size at any viewport. Touch controls are NOT scaled. */
+    const scale = Math.max(0.82, Math.min(1.18, W.innerHeight / 900)) * 0.85;
     D.documentElement.style.setProperty('--ui-vh', vh + 'px');
     D.documentElement.style.setProperty('--ui-scale', scale.toFixed(4));
     D.body.dataset.uiCompact = (W.innerHeight < 780 || W.innerWidth < 880) ? '1' : '0';
