@@ -8190,6 +8190,26 @@ function resetWaveLedger(w){
           }
         }catch(_e){}
 
+        // SAME FOOTPRINT AS THE LEFT PANEL (Gary 2026-12-05): the wave
+        // roster can be as big as the LEFT panel (#hud) — same width and
+        // height, mirrored on the right at the same top — and its content
+        // scrolls inside (.leg-body overflow:auto). It still swaps with
+        // RUN TOGGLES: only one of roster/toggles is ever out.
+        const leftHud = document.getElementById("hud");
+        if(leftHud && isVisible(leftHud)){
+          const sr = leftHud.getBoundingClientRect();
+          if(sr.width > 1 && sr.height > 1){
+            // Both panels carry zoom:0.85; layout px are rect px / zoom.
+            const z = parseFloat(window.getComputedStyle(root).zoom) || 1;
+            top = Math.round(sr.top / z);
+            bottom = Math.max(0, Math.round((vh - sr.bottom) / z));
+            h = Math.round(sr.height / z);
+            root.style.width = Math.round(sr.width / z) + "px";
+            root.style.minWidth = Math.round(sr.width / z) + "px";
+            root.style.maxWidth = Math.round(sr.width / z) + "px";
+          }
+        }
+
         // Keep CSS variables in sync (used by mini layout too)
         root.style.setProperty("--legendTop", top + "px");
         root.style.setProperty("--legendBottom", bottom + "px");
@@ -8205,7 +8225,7 @@ function resetWaveLedger(w){
         }else{
           // Peek/minimized: stay under prestige, but never grow into bottom toggles.
           root.style.bottom = "";
-          root.style.height = "";
+          root.style.height = h + "px"; /* exact left-panel footprint (Gary 2026-12-05) */
           root.style.maxHeight = h + "px";
         }
       }catch(_e){}
@@ -18669,6 +18689,85 @@ midiFile && midiFile.addEventListener("change", WRAP("iap.midiFile.change", ()=>
 </script>
 
   <!-- Enemy Legend (discovered + per-wave spawn counts + docked top-right counters) -->
+<script>
+/* PANEL SWAP (Gary 2026-12-05): only the WAVE ROSTER or the RUN TOGGLES
+   may be out, never both. Calling one in — hover on its tab/panel, click,
+   or keyboard tab+Enter (a click) — swaps the other back off-canvas.
+   Both still default hidden; explicit click-close still re-locks
+   (.panel-hide-locked) exactly as before. A swap-close does NOT lock, so
+   hovering the other tab swaps straight back. Audio button untouched. */
+(function(){
+  var lastCalled = null;
+  function parts(name){
+    return name === 'roster'
+      ? {panel: document.getElementById('enemyLegend'), tab: document.getElementById('rosterTab'),
+         hidden: 'roster-hidden', open: 'roster-open', hoverOff: 'roster-hover-off', label: 'Show Wave Roster'}
+      : {panel: document.getElementById('skipHud'), tab: document.getElementById('toggleTab'),
+         hidden: 'toggle-hidden', open: 'toggle-open', hoverOff: 'toggle-hover-off', label: 'Show Run Toggles'};
+  }
+  function swapClose(name){
+    var p = parts(name);
+    if(!p.panel) return;
+    p.panel.classList.add(p.hidden);
+    p.panel.classList.remove('panel-hide-locked');
+    if(p.tab){
+      p.tab.classList.remove(p.open);
+      p.tab.classList.remove(p.hoverOff);
+      p.tab.setAttribute('aria-label', p.label);
+      p.tab.title = p.label;
+    }
+  }
+  function callPanel(name){
+    lastCalled = name;
+    swapClose(name === 'roster' ? 'toggle' : 'roster');
+  }
+  window.__riftSwapPanels = callPanel;
+  function nameOf(el){
+    if(!el || !el.closest) return null;
+    if(el.closest('#rosterTab') || el.closest('#enemyLegend')) return 'roster';
+    if(el.closest('#toggleTab') || el.closest('#skipHud')) return 'toggle';
+    return null;
+  }
+  document.addEventListener('mouseover', function(e){
+    var name = nameOf(e.target);
+    if(!name) return;
+    var from = nameOf(e.relatedTarget);
+    if(from === name) return;
+    callPanel(name);
+  }, true);
+  document.addEventListener('click', function(e){
+    var tab = e.target && e.target.closest ? e.target.closest('#rosterTab,#toggleTab') : null;
+    if(!tab) return;
+    var name = tab.id === 'rosterTab' ? 'roster' : 'toggle';
+    setTimeout(function(){
+      var p = parts(name);
+      if(p.panel && !p.panel.classList.contains(p.hidden)) callPanel(name);
+    }, 0);
+  }, true);
+  /* Invariant guard: if any other path ever leaves both click-open, the
+     most recently called panel wins and the other swaps out. */
+  function guard(){
+    var r = parts('roster'), t = parts('toggle');
+    if(r.panel && t.panel &&
+       !r.panel.classList.contains(r.hidden) &&
+       !t.panel.classList.contains(t.hidden)){
+      swapClose(lastCalled === 'toggle' ? 'roster' : 'toggle');
+    }
+  }
+  var tries = 0;
+  (function attach(){
+    var r = parts('roster'), t = parts('toggle');
+    if(r.panel && t.panel && window.MutationObserver){
+      var mo = new MutationObserver(guard);
+      mo.observe(r.panel, {attributes:true, attributeFilter:['class']});
+      mo.observe(t.panel, {attributes:true, attributeFilter:['class']});
+      guard();
+      return;
+    }
+    if(++tries < 80) setTimeout(attach, 250);
+  })();
+})();
+</script>
 <button id="rosterTab" aria-label="Show Wave Roster" title="Show Wave Roster"><span class="roster-arrow">◀</span></button>
 <script>
 /* WAVE ROSTER hide/show tab (Gary 2026-12-04; default hidden 2026-12-05 —
