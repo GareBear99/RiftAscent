@@ -853,6 +853,21 @@
       pointer-events:none;
     }
 
+    /* === Top health bar: mirror of bottom white glow load bar, green, drains on damage === */
+    #healthTopBar{
+      position:fixed;left:0;right:0;top:0;z-index:9998;
+      height:8px;pointer-events:none;overflow:visible;
+      background:linear-gradient(0deg, rgba(6,8,22,.04) 0%, rgba(10,28,18,.22) 55%, rgba(80,255,160,.06) 100%);
+      border-bottom:1px solid rgba(120,255,180,.10);
+    }
+    #healthTopBar > .fill{
+      position:absolute;left:0;right:auto;top:0;
+      height:6px;width:100%;
+      background:rgba(80,255,160,.92);
+      box-shadow:0 0 14px rgba(80,255,160,.65), 0 0 32px rgba(80,255,160,.28);
+      transition:width .18s ease;
+    }
+
   
 
     /* hotfix21: dark glass restored, purple glow pushed outward from the border */
@@ -1003,6 +1018,7 @@
 
 </head>
 <body class="bootOnly">
+  <div id="healthTopBar" aria-hidden="true"><div class="fill" id="healthTopFill"></div></div>
   <div id="bootProgress" aria-hidden="true"><canvas id="bootWave"></canvas><div class="fill"></div><div class="label">BOOTING…</div><div class="bootMeta">PRE-BOOT VISUAL</div></div>
   <script>
   (function(){
@@ -12864,6 +12880,7 @@ const __dev = (typeof __activeDevice==="function") ? __activeDevice() : "mouse";
 
     hpTxt.textContent = Math.ceil(player.hp);
     hpBar.style.width = (100*player.hp/player.hpMax).toFixed(1) + "%";
+    try{ const _hf=document.getElementById("healthTopFill"); if(_hf){ const _hpPct=Math.max(0,Math.min(100,100*player.hp/player.hpMax)); _hf.style.width=_hpPct.toFixed(1)+"%"; const _hb=document.getElementById("healthTopBar"); if(_hb) _hb.classList.toggle("low", _hpPct<=25); } }catch(_e){}
 
     odTxt.textContent = Math.floor(100*player.od/player.odMax) + "%";
     odBar.style.width = (100*player.od/player.odMax).toFixed(1) + "%";
