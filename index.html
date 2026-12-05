@@ -18654,9 +18654,11 @@ midiFile && midiFile.addEventListener("change", WRAP("iap.midiFile.change", ()=>
 </script>
 
   <!-- Enemy Legend (discovered + per-wave spawn counts + docked top-right counters) -->
-<button id="rosterTab" aria-label="Hide Wave Roster" title="Hide Wave Roster"><span class="roster-arrow">◀</span></button>
+<button id="rosterTab" aria-label="Show Wave Roster" title="Show Wave Roster"><span class="roster-arrow">◀</span></button>
 <script>
-/* WAVE ROSTER hide/show tab (Gary 2026-12-04): the same hover-hide arrow as
+/* WAVE ROSTER hide/show tab (Gary 2026-12-04; default hidden 2026-12-05 —
+   starts .roster-hidden WITHOUT .panel-hide-locked so hover-peek works,
+   click toggles open, click-close re-locks as before): the same hover-hide arrow as
    the HUD tab (#hudTab), mirrored to the RIGHT edge. Hover slides the roster
    out; tap toggles it. The tab sits 48px below the roster's top so it never
    covers the roster header's chevron; its top is synced in JS. The roster's
@@ -18708,7 +18710,7 @@ midiFile && midiFile.addEventListener("change", WRAP("iap.midiFile.change", ()=>
   else initRosterTab();
 })();
 </script>
-  <div id="enemyLegend" class="corner-legend" aria-hidden="true" style="top: 180px; display:none;">
+  <div id="enemyLegend" class="corner-legend roster-hidden" aria-hidden="true" style="top: 180px; display:none;">
     <div id="enemyLegendHead" class="leg-head" title="Toggle Wave Roster">
       <div style="display:flex;flex-direction:column;gap:1px">
         <div class="leg-title">Wave Roster</div>
