@@ -305,8 +305,10 @@
   .corner-legend .leg-body::-webkit-scrollbar-track{ background: rgba(0,0,0,.10); border-radius: 10px; }
 
   .corner-legend .leg-controls{
-    position:sticky;
-    top:var(--legendHudStickyH, 166px);
+    /* roster-grid-first (Gary 2026-12-05): static, below the card grid.
+       Sticky top offset left a blank gap and buried the grid. */
+    position:static;
+    top:auto;
     background:rgba(10,10,14,.72);
     backdrop-filter: blur(10px);
     padding-bottom:6px;
@@ -547,6 +549,18 @@
     margin-top:6px;
     line-height:1.25;
   }
+  /* Enemy VIEW grid: empty until an enemy is selected (Gary 2026-12-05) */
+  .corner-legend .wr-view{ margin-top:10px; }
+  .corner-legend .wr-view .wr-view-title{
+    font-size:10px; letter-spacing:.12em; text-transform:uppercase;
+    font-weight:900; opacity:.88; margin-bottom:2px;
+  }
+  .corner-legend .wr-view.is-empty .leg-card-grid{
+    min-height:52px;
+    border:1px dashed rgba(255,255,255,.16);
+    border-radius:10px;
+  }
+  .corner-legend .wr-view .wr-view-empty{ opacity:.75; }
 
   .corner-legend select{
     width:100%;
@@ -559,7 +573,7 @@
     outline:none;
   }
   .corner-legend .leg-list{
-    margin-top:8px;
+    margin-top:0; /* roster-grid-first: grid is the first thing in the body */
     max-height:none;
     overflow:visible;
     padding-right:4px;
@@ -8451,25 +8465,24 @@ function resetWaveLedger(w){
     applyLegendState();
 
 
-    // Normalize legend layout so the stats panel sits above the legend list and the panel itself scrolls cleanly
+    // Normalize legend layout: card GRID first (Gary 2026-12-05: "the wave
+    // roster view grid is missing" — it was buried below the controls),
+    // then preview, then controls. Stats hud stays hidden by CSS.
     try{
       const hud = document.getElementById("cornerHud");
       const ctrl = LEG.body && LEG.body.querySelector ? LEG.body.querySelector(".leg-controls") : null;
       const list = document.getElementById("enemyLegendList");
       const preview = document.getElementById("enemyLegendPreviewWrap");
-      if(LEG.body && hud){
-        if(ctrl){
-          if(hud.previousElementSibling !== ctrl){
-            LEG.body.insertBefore(hud, ctrl.nextSibling);
-          }
-        }else if(LEG.body.firstElementChild !== hud){
-          LEG.body.insertBefore(hud, LEG.body.firstChild);
-        }
-        hud.setAttribute("aria-hidden","false");
+      if(LEG.body && list && LEG.body.firstElementChild !== list){
+        LEG.body.insertBefore(list, LEG.body.firstChild);
       }
-      if(LEG.body && list && preview && list.nextElementSibling !== preview){
-        LEG.body.insertBefore(list, preview);
+      if(LEG.body && preview && list && list.nextElementSibling !== preview){
+        LEG.body.insertBefore(preview, list.nextSibling);
       }
+      if(LEG.body && ctrl && preview && preview.nextElementSibling !== ctrl){
+        LEG.body.insertBefore(ctrl, preview.nextSibling);
+      }
+      if(hud) hud.setAttribute("aria-hidden","true");
       if(hud){
         const headK = hud.querySelector('.corner-head .corner-k');
         if(headK) headK.textContent = 'Run / Meta Stats';
@@ -8725,8 +8738,12 @@ function buildWaveOptions(){
         <div class="wr-stats">${pills.join("")}</div>
       `;
       const onClick = ()=>{
-        try{ selectPreview(kindVal); }catch(_e){}
-        LEG.expandedKind = (LEG.expandedKind===kindVal ? null : kindVal);
+        // View grid: empty until selected; clicking the selected card
+        // again deselects and empties it (Gary 2026-12-05).
+        try{
+          if(LEG.expandedKind===kindVal) clearLegendSelection();
+          else selectPreview(kindVal);
+        }catch(_e){}
         try{ updateLegend && updateLegend(); }catch(_e){}
       };
       card.addEventListener("click", (globalThis.INTENT && typeof globalThis.INTENT.wrap==="function")
@@ -8813,6 +8830,7 @@ function buildWaveOptions(){
 
     LEG.list.innerHTML = "";
     LEG.list.appendChild(frag);
+    try{ renderViewGrid(LEG.expandedKind==null ? null : LEG.expandedKind); }catch(_e){}
 
 
 
@@ -8836,9 +8854,76 @@ function buildWaveOptions(){
     return "ORB";
   }
 
+  function renderViewGrid(kindVal){
+    const host = document.getElementById("enemyLegendViewGrid");
+    if(!host) return;
+    const grid = host.querySelector(".leg-card-grid");
+    const emptyNote = host.querySelector(".wr-view-empty");
+    if(kindVal==null || kindVal===undefined){
+      if(host.classList.contains("is-empty") && host.dataset.viewSig==="empty") return;
+      host.dataset.viewSig = "empty";
+      host.classList.add("is-empty");
+      if(grid){ grid.innerHTML = ""; grid.setAttribute("data-empty","1"); }
+      if(emptyNote) emptyNote.style.display = "";
+      const staleHint = host.querySelector(".wr-view-hint");
+      if(staleHint) staleHint.textContent = "";
+      return;
+    }
+    const k = kindVal|0;
+    const w = (LEG.waveSel|0)||1;
+    let alive = 0, aliveSuper = 0;
+    try{
+      for(const e of enemies){
+        if(e && !e.dead && (e.kind|0)===k){ alive++; if(e.super>0) aliveSuper++; }
+      }
+    }catch(_e){}
+    const sig = [k,w,alive,aliveSuper,(waveSpawns[w]&&waveSpawns[w][k])|0,(waveKills[w]&&waveKills[w][k])|0,(waveSupers[w]&&waveSupers[w][k])|0].join("|");
+    if(host.dataset.viewSig===sig && !host.classList.contains("is-empty")) return;
+    host.dataset.viewSig = sig;
+    const kv = (label, val)=>`<div class="leg-kv"><span>${label}</span><b>${val}</b></div>`;
+    host.classList.remove("is-empty");
+    if(emptyNote) emptyNote.style.display = "none";
+    if(grid){
+      grid.removeAttribute("data-empty");
+      grid.innerHTML =
+        kv("Enemy", displayNameForKind(k)) +
+        kv("Role", enemyRosterRole(k)) +
+        kv("Body", kindToBody(k)) +
+        kv("Range", previewRangeForKind(k)) +
+        kv("Wave", w) +
+        kv("Alive", alive + (aliveSuper ? " • ⚡" + aliveSuper : "")) +
+        kv("Spawned", (waveSpawns[w] && waveSpawns[w][k])|0) +
+        kv("Killed", (waveKills[w] && waveKills[w][k])|0) +
+        kv("Super", (waveSupers[w] && waveSupers[w][k])|0) +
+        kv("First seen", (codex[k] && codex[k].firstWave!=null) ? ("Wave " + codex[k].firstWave) : "—");
+    }
+    let hint = host.querySelector(".wr-view-hint");
+    if(!hint){
+      hint = document.createElement("div");
+      hint.className = "leg-hint wr-view-hint";
+      host.appendChild(hint);
+    }
+    hint.textContent = previewHintForKind(k);
+  }
+
+  function clearLegendSelection(){
+    _prevKind = null;
+    _prevState.enemy = null;
+    _prevState.shots.length = 0;
+    LEG.expandedKind = null;
+    try{ if(LEG.prevMeta) LEG.prevMeta.textContent = "Select an enemy."; }catch(_e){}
+    renderViewGrid(null);
+  }
+  try{
+    globalThis.clearLegendSelection = clearLegendSelection;
+    globalThis.renderLegendViewGrid = renderViewGrid;
+  }catch(_e){}
+
   function selectPreview(kindVal){
     if(!ensureLegend()) return;
     _prevKind = kindVal|0;
+    LEG.expandedKind = _prevKind;
+    renderViewGrid(_prevKind);
     _prevState.t = 0;
     _prevState.shots.length = 0;
     const r = 18;
@@ -8854,6 +8939,7 @@ function buildWaveOptions(){
       // Height re-pin follows within 1s via positionEnemyLegend's safety net.
     }
   }
+  try{ globalThis.selectPreview = selectPreview; }catch(_e){}
 
 
   function previewHintForKind(kind){
@@ -18910,6 +18996,11 @@ midiFile && midiFile.addEventListener("change", WRAP("iap.midiFile.change", ()=>
         </label>
       </div>
       <div id="enemyLegendPreviewHint" class="leg-sub" style="margin-top:6px;opacity:.70">Tip: preview shows a short attack loop with timing + range.</div>
+      <div id="enemyLegendViewGrid" class="leg-card wr-view is-empty" aria-live="polite">
+        <div class="wr-view-title">Enemy view</div>
+        <div class="leg-card-grid" data-empty="1"></div>
+        <div class="leg-hint wr-view-empty">Select an enemy to view.</div>
+      </div>
 
       <div class="leg-sub" style="margin-top:10px;opacity:.75">
         Visual roster for the selected wave. Live cards glow when that type is on the field. Click a card for attack preview.
@@ -20961,18 +21052,17 @@ document.addEventListener("DOMContentLoaded", function(){
       if(root){
         root.style.overflow = 'hidden';
       }
-      if(hud && body){
-        if(body.firstElementChild !== hud){
-          body.insertBefore(hud, body.firstChild);
-        }
-        try{
-          const stickyH = Math.max(118, Math.ceil((hud.getBoundingClientRect().height || hud.offsetHeight || 0) + 14));
-          root && root.style.setProperty('--legendHudStickyH', stickyH + 'px');
-        }catch(_e){}
+      // roster-grid-first: card grid at the top of the body, controls below.
+      if(body && list && body.firstElementChild !== list){
+        body.insertBefore(list, body.firstChild);
       }
-      if(body && list && preview && list.compareDocumentPosition(preview) & Node.DOCUMENT_POSITION_PRECEDING){
-        body.insertBefore(list, preview);
+      if(body && preview && list && list.nextElementSibling !== preview){
+        body.insertBefore(preview, list.nextSibling);
       }
+      if(body && controls && preview && preview.nextElementSibling !== controls){
+        body.insertBefore(controls, preview.nextSibling);
+      }
+      if(root) root.style.setProperty('--legendHudStickyH', '0px');
     }catch(_e){}
   }
   if(document.readyState === 'loading'){
@@ -21111,20 +21201,25 @@ document.addEventListener("DOMContentLoaded", function(){
         body.style.overscrollBehavior = 'contain';
         body.style.contain = 'layout paint style';
       }
-      if(hud && body){
-        if(body.firstElementChild !== hud){ body.insertBefore(hud, body.firstChild); }
-        hud.style.position = 'sticky';
-        hud.style.top = '0px';
-        hud.style.zIndex = '7';
-        hud.style.marginTop = '0';
-        hud.style.marginBottom = '10px';
-        const stickyH = Math.max(140, Math.ceil((hud.getBoundingClientRect().height || hud.offsetHeight || 0) + 10));
-        root.style.setProperty('--legendHudStickyH', stickyH + 'px');
+      // roster-grid-first (Gary 2026-12-05): grid first, controls static
+      // below it. The old sticky controls offset (~150px) blanked the top
+      // of the panel and pushed the enemy card grid below the fold.
+      const listEl = document.getElementById('enemyLegendList');
+      const previewEl = document.getElementById('enemyLegendPreviewWrap');
+      if(body && listEl && body.firstElementChild !== listEl){
+        body.insertBefore(listEl, body.firstChild);
       }
+      if(body && previewEl && listEl && listEl.nextElementSibling !== previewEl){
+        body.insertBefore(previewEl, listEl.nextSibling);
+      }
+      if(body && controls && previewEl && previewEl.nextElementSibling !== controls){
+        body.insertBefore(controls, previewEl.nextSibling);
+      }
+      if(root) root.style.setProperty('--legendHudStickyH', '0px');
       if(controls){
-        controls.style.position = 'sticky';
-        controls.style.top = 'var(--legendHudStickyH, 150px)';
-        controls.style.zIndex = '6';
+        controls.style.position = 'static';
+        controls.style.top = 'auto';
+        controls.style.zIndex = 'auto';
       }
     }catch(_e){}
   }
