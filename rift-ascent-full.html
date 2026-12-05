@@ -1518,7 +1518,7 @@ border-radius:10px;padding:10px 12px;backdrop-filter: blur(6px);">
               <span class="tag" id="pauseToggleSummary">Controller-friendly access to the right-side toggle panel</span>
             </div>
             <div style="display:flex;flex-direction:column;gap:10px;width:100%">
-              <label class="iosToggleRow" for="pauseSkipHudToggle">
+              <label class="iosToggleRow" id="pauseAutoSkipRow" for="pauseSkipHudToggle">
                 <div class="iosToggleLabel"><span>Auto-skip Upgrades</span><span class="iosToggleKey">[U]</span></div>
                 <div class="iosSwitchWrap">
                   <input id="pauseSkipHudToggle" type="checkbox" />
@@ -3370,6 +3370,7 @@ const isFiniteNumber = (v)=> (typeof v==="number" && Number.isFinite(v));
   if(!_skipHud){
     _skipHud = document.createElement("div");
     _skipHud.id = "skipHud";
+    _skipHud.className = "toggle-hidden"; /* default hidden (Gary 2026-12-05): tab/hover-peek only, no panel-hide-locked so peek works */
     _skipHud.style.position = "fixed";
     _skipHud.style.right = "14px";
     _skipHud.style.bottom = "86px";
@@ -3389,7 +3390,7 @@ const isFiniteNumber = (v)=> (typeof v==="number" && Number.isFinite(v));
     _skipHud.style.boxSizing = "border-box";
     _skipHud.innerHTML = `
       <div style="display:flex;flex-direction:column;gap:10px;width:100%;min-width:0">
-        <div class="iosToggleRow">
+        <div class="iosToggleRow" id="autoSkipRow">
           <div class="iosToggleLabel"><span>Auto-skip Upgrades</span><span class="iosToggleKey">[U]</span></div>
           <div class="iosSwitchWrap">
             <input id="skipHudToggle" type="checkbox" />
@@ -3528,8 +3529,8 @@ document.body.appendChild(_skipHud);
     if(!_toggleTab){
       _toggleTab = document.createElement("button");
       _toggleTab.id = "toggleTab";
-      _toggleTab.setAttribute("aria-label", "Hide Run Toggles");
-      _toggleTab.title = "Hide Run Toggles";
+      _toggleTab.setAttribute("aria-label", "Show Run Toggles");
+      _toggleTab.title = "Show Run Toggles";
       _toggleTab.innerHTML = '<span class="toggle-arrow">◀</span>';
       document.body.insertBefore(_toggleTab, _skipHud);
       (function initToggleTab(){
@@ -3593,9 +3594,16 @@ document.body.appendChild(_skipHud);
   }
   function __syncCheatRows(){
     try{
+      const __inf = __riftCheatsHiddenInMode();
+      // Shop + Auto-skip are OUT of Infinite Heat (Gary 2026-12-05): hide the
+      // touch SHOP button and both Auto-skip rows, disable their inputs.
+      // Fail-closed, same mode test as cheats. Prestige Cycle restores them.
+      try{ const __ts=document.getElementById("touchShop"); if(__ts){ __ts.style.display=__inf?"none":""; __ts.disabled=!!__inf; } }catch(_e){}
+      try{ ["autoSkipRow","pauseAutoSkipRow"].forEach(function(__id){ const __r=document.getElementById(__id); if(__r) __r.style.display=__inf?"none":""; }); }catch(_e){}
+      try{ ["skipHudToggle","pauseSkipHudToggle","skipShopToggle"].forEach(function(__id){ const __i=document.getElementById(__id); if(__i) __i.disabled=!!__inf; }); }catch(_e){}
       const __rows = document.getElementById("cheatRows");
       if(!__rows) return;
-      __rows.style.display = __riftCheatsHiddenInMode() ? "none" : "flex";
+      __rows.style.display = __inf ? "none" : "flex";
       try{ window.__riftScrollSkipHudToBottom && window.__riftScrollSkipHudToBottom(); }catch(_){}
     }catch(_e){}
   }
@@ -4818,6 +4826,7 @@ window.addEventListener('focus', INTENT.wrap('window.focus.padJoinSync', ()=>{ t
       if(!ui) return;
       var show = __touchIsCapable() && (typeof state !== 'undefined' && typeof STATE !== 'undefined' && state === STATE.PLAY);
       ui.style.display = show ? 'block' : 'none';
+      try{ var __ts=document.getElementById('touchShop'); if(__ts && typeof mode!=='undefined' && typeof MODE!=='undefined'){ var __inf=(mode===MODE.INFINITE); __ts.style.display=__inf?'none':''; __ts.disabled=__inf; } }catch(_e){}
     }catch(_e){}
   }
   function __touchInit(){
@@ -4875,7 +4884,7 @@ window.addEventListener('focus', INTENT.wrap('window.focus.padJoinSync', ()=>{ t
         try{
           if(typeof state==='undefined' || typeof STATE==='undefined' || typeof MODE==='undefined') return;
           if(state===STATE.PLAY){
-            if(mode===MODE.INFINITE && typeof openShop==='function') openShop(false);
+            if(mode===MODE.INFINITE){ if(typeof notify==='function') notify('Shop is not available in Infinite Heat.'); }
             else if(typeof notify==='function') notify('Upgrades are round-gated in Prestige. (Auto-opens on wave clear)');
           } else if(state===STATE.SHOP && typeof closeShop==='function'){ closeShop(); }
         }catch(_e){}
@@ -9940,6 +9949,9 @@ function buyPrestigeBit(bit){
 
   function openShop(auto=false){
     if(state !== STATE.PLAY) return false;
+    // Shop is OUT of Infinite Heat (Gary 2026-12-05): fail closed for every
+    // path — B key, touch SHOP, periodic sector shop. No overlay, no state.
+    try{ if(mode===MODE.INFINITE){ try{ shopOverlay.style.display="none"; }catch(_e){} return false; } }catch(e){ return false; }
     try{ if(mode===MODE.DAILY) return false; }catch(e){}
     // Auto-open behavior at wave clear:
     // - if Skip Upgrades is ON, we do NOT enter SHOP state, we just advance.
@@ -10394,6 +10406,7 @@ function buyPrestigeBit(bit){
 
   let shopPicks = [];
   function renderShop(fresh=false){
+    try{ if(mode===MODE.INFINITE){ try{ shopList.innerHTML=""; shopOverlay.style.display="none"; }catch(_e){} return; } }catch(e){ return; }
     if(fresh) shopPicks = pickShopItems(6);
     // ECON FIX #8: guarantee at least one meta (permanent/Geo) item per shop
     // visit. Runs AFTER pickShopItems returns and never touches it: if no
@@ -10468,6 +10481,7 @@ function buyPrestigeBit(bit){
         const c = (typeof it.cost==="function") ? (it.cost()|0) : (it.cost|0);
         const ok = (player.credits >= c) && (!it.canBuy || it.canBuy());
         if(!ok) return;
+        if(mode===MODE.INFINITE) return; /* no purchases in Infinite Heat */
         if(mode===MODE.DAILY){ try{ daily_toast("No upgrades in Daily Challenge."); }catch(_e){} return; }
         player.credits -= c;
         try{
@@ -11373,10 +11387,10 @@ function startCycle(){
     if(e.key.toLowerCase()==="b"){
       // Upgrades hotkey policy:
       // - Prestige Cycle: Upgrades are round-gated (auto on wave clear only). Manual "B" open is DISALLOWED.
-      // - Infinite Heat: allow manual open/close with B.
+      // - Infinite Heat: shop is not accessible at all (Gary 2026-12-05).
       if(state===STATE.PLAY){
         try{
-          if(mode===MODE.INFINITE) openShop(false);
+          if(mode===MODE.INFINITE){ try{ notify("Shop is not available in Infinite Heat."); }catch(_e){} }
           else {
             try{ notify("Upgrades are round-gated in Prestige. (Auto-opens on wave clear)"); }catch(_e){}
           }
@@ -11392,7 +11406,8 @@ function startCycle(){
       try{ setDebugVisible(settings.debugVisible); }catch(err){}
     }
     if(e.key.toLowerCase()==="u"){
-      setSkipShop(!getSkipShopLive(),'key');
+      // Auto-skip is irrelevant in Infinite Heat (no shop): fail closed.
+      try{ if(mode===MODE.INFINITE){ try{ notify("Auto-skip Upgrades is not available in Infinite Heat."); }catch(_e){} } else setSkipShop(!getSkipShopLive(),'key'); }catch(_e){}
     }
     if(e.key.toLowerCase()==="t"){
       setAutoMove(!getAutoMoveLive(),'key');
